@@ -457,7 +457,7 @@ kubectl mtv create provider --name <name> [flags]
 
 **Common Flags:**
 - `--type, -t`: Provider type (openshift, vsphere, ovirt, openstack, ova, ec2, azure, hyperv)
-- `--secret`: Secret containing provider credentials
+- `--secret`: Secret containing provider credentials (name or namespace/name)
 - `--url, -U`: Provider URL (omit for local OpenShift host provider)
 - `--username, -u`: Provider credentials username
 - `--password, -p`: Provider credentials password

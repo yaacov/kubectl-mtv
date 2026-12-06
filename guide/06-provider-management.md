@@ -203,6 +203,21 @@ kubectl mtv create provider --name vsphere-prod --type vsphere \
   --secret existing-vcenter-secret
 ```
 
+`--secret` accepts either `name` or `namespace/name`. When only a name is
+given, the secret is looked up in the provider's namespace (the `-n` flag,
+kubeconfig context, or `default`). Use the `namespace/name` form to reference a
+secret that lives in a different namespace.
+
+```bash
+kubectl mtv create provider --name vsphere-prod --type vsphere \
+  --url https://vcenter.example.com/sdk \
+  --secret shared-secrets/existing-vcenter-secret -n openshift-mtv
+```
+
+When a secret is provided, credential flags such as `--username`, `--password`,
+`--cacert`, and `--provider-insecure-skip-tls` must not be set; those values are
+read from the secret.
+
 ### oVirt/RHV Provider
 
 Create providers for oVirt and Red Hat Virtualization environments.

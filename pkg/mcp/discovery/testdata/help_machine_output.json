@@ -1342,7 +1342,7 @@
         {
           "name": "secret",
           "type": "string",
-          "description": "Secret containing provider credentials",
+          "description": "Secret containing provider credentials (name or namespace/name)",
           "required": false
         },
         {
