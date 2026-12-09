@@ -10,13 +10,14 @@ import (
 	"go/token"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"text/template"
 )
 
 type SettingDef struct {
 	Name        string
-	Type        string // "TypeString", "TypeBool", "TypeInt"
+	Type        string // "TypeString", "TypeBool", "TypeInt", "TypeFloat", "TypeStringSlice"
 	Default     string // Go literal: `""`, `"true"`, `20`, `nil`
 	Description string
 	Category    string // e.g. "CategoryFeature"
@@ -51,6 +52,22 @@ var sectionToCategory = map[string]string{
 
 var defaultRe = regexp.MustCompile(`\+kubebuilder:default=(.+)`)
 var enumBoolRe = regexp.MustCompile(`\+kubebuilder:validation:Enum="true";"false"`)
+
+// fallbackDefaultRe extracts an effective default from descriptions like
+// "Defaults to 3 when unset." for settings that have no +kubebuilder:default marker.
+var fallbackDefaultRe = regexp.MustCompile(`Defaults to ([^\s,]+) when unset`)
+
+// fieldCategoryOverrides pins the category of settings whose position in the
+// spec does not match their meaning (e.g. fields placed in the HyperV section
+// that actually belong to provider validation).
+var fieldCategoryOverrides = map[string]string{
+	"controller_provider_pending_timeout_seconds":             "CategoryValidation",
+	"controller_vsphere_tag_fetch_concurrency":                "CategoryInventory",
+	"controller_netapp_shift_disk_perms_init_requests_cpu":    "CategoryVirtV2V",
+	"controller_netapp_shift_disk_perms_init_requests_memory": "CategoryVirtV2V",
+	"controller_netapp_shift_disk_perms_init_limits_cpu":      "CategoryVirtV2V",
+	"controller_netapp_shift_disk_perms_init_limits_memory":   "CategoryVirtV2V",
+}
 
 func main() {
 	inputPath := flag.String("input", "", "Path to forkliftcontroller.go")
@@ -158,6 +175,10 @@ func parseSpec(path string) ([]SettingDef, error) {
 		if jsonName == "" || jsonName == "-" {
 			continue
 		}
+		category := currentCategory
+		if override, ok := fieldCategoryOverrides[jsonName]; ok {
+			category = override
+		}
 
 		commentLines := extractCommentLines(field.Doc)
 		if len(commentLines) == 0 {
@@ -167,6 +188,9 @@ func parseSpec(path string) ([]SettingDef, error) {
 		description := extractDescription(commentLines)
 		isBool := hasBoolEnum(commentLines)
 		defaultVal := extractDefault(commentLines)
+		if defaultVal == "" {
+			defaultVal = extractFallbackDefault(commentLines)
+		}
 		goType := typeExprString(field.Type)
 		settingType := determineType(goType, isBool)
 
@@ -177,7 +201,7 @@ func parseSpec(path string) ([]SettingDef, error) {
 			Type:        settingType,
 			Default:     defaultLiteral,
 			Description: description,
-			Category:    currentCategory,
+			Category:    category,
 		})
 	}
 
@@ -249,6 +273,18 @@ func extractDefault(lines []string) string {
 	return ""
 }
 
+// extractFallbackDefault handles descriptions like "Defaults to 3 when unset."
+// for settings that document their default in prose instead of +kubebuilder:default.
+func extractFallbackDefault(lines []string) string {
+	for _, line := range lines {
+		m := fallbackDefaultRe.FindStringSubmatch(line)
+		if len(m) == 2 {
+			return m[1]
+		}
+	}
+	return ""
+}
+
 func typeExprString(expr ast.Expr) string {
 	switch t := expr.(type) {
 	case *ast.Ident:
@@ -257,6 +293,8 @@ func typeExprString(expr ast.Expr) string {
 		return "*" + typeExprString(t.X)
 	case *ast.SelectorExpr:
 		return typeExprString(t.X) + "." + t.Sel.Name
+	case *ast.ArrayType:
+		return "[]" + typeExprString(t.Elt)
 	default:
 		return "unknown"
 	}
@@ -265,6 +303,12 @@ func typeExprString(expr ast.Expr) string {
 func determineType(goType string, isBool bool) string {
 	if goType == "*int32" || goType == "int32" {
 		return "TypeInt"
+	}
+	if goType == "*float64" || goType == "float64" {
+		return "TypeFloat"
+	}
+	if goType == "[]string" {
+		return "TypeStringSlice"
 	}
 	if isBool {
 		return "TypeBool"
@@ -275,9 +319,7 @@ func determineType(goType string, isBool bool) string {
 func formatDefault(raw string, settingType string) string {
 	if raw == "" {
 		switch settingType {
-		case "TypeInt":
-			return "nil"
-		case "TypeBool":
+		case "TypeInt", "TypeFloat", "TypeBool", "TypeStringSlice":
 			return "nil"
 		default:
 			return `""`
@@ -290,11 +332,19 @@ func formatDefault(raw string, settingType string) string {
 	switch settingType {
 	case "TypeInt":
 		return unquoted
+	case "TypeFloat":
+		f, err := strconv.ParseFloat(unquoted, 64)
+		if err != nil {
+			return "nil"
+		}
+		return strconv.FormatFloat(f, 'g', -1, 64)
 	case "TypeBool":
 		if unquoted == "true" {
 			return "true"
 		}
 		return "false"
+	case "TypeStringSlice":
+		return "nil"
 	default:
 		return fmt.Sprintf("%q", unquoted)
 	}
