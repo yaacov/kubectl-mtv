@@ -150,6 +150,36 @@ The following feature flags are only visible with `--all`:
 kubectl mtv settings --all | grep feature_vmware
 ```
 
+### Additional Extended Settings
+
+The following settings are available via `--all` (and via `settings set` / `settings unset`):
+
+| **Setting** | **Type** | **Default** | **Description** |
+|-------------|----------|-------------|-----------------|
+| `inventory_service_scheme` | string | https | Scheme used to reach the inventory service (`http` or `https`) |
+| `controller_cors_allowed_origins` | list | (empty) | CORS allowed origins for the inventory/provider web API (space- or comma-separated; rendered as a space-separated list) |
+| `controller_policy_agent_worker_limit` | int | 10 | Policy agent worker limit |
+| `controller_provider_pending_timeout_seconds` | int | 120 | Provider validation pending timeout (seconds) |
+| `controller_vsphere_tag_fetch_concurrency` | int | 10 | vSphere tag fetch concurrency |
+| `controller_importer_retry` | int | 3 | Importer pod retry limit |
+| `controller_hook_retry` | int | 3 | Hook job failure/retry limit |
+| `controller_conversion_pod_pending_timeout` | int | 5 | Minutes a conversion pod may stay Pending before it is failed (`0` disables) |
+| `controller_stale_conversion_timeout` | int | 180 | Seconds to wait for a stale conversion pod/CR to terminate before force-deleting it |
+| `controller_hyperv_warm_copy_scratch_factor` | float | 0.3 | HyperV warm-copy delta staging ephemeral-storage request as a fraction of the largest PVC capacity (must be > 0) |
+| `controller_netapp_shift_disk_perms_init_requests_cpu` | string | 10m | NetApp Shift disk-permission init container CPU request |
+| `controller_netapp_shift_disk_perms_init_requests_memory` | string | 32Mi | NetApp Shift disk-permission init container memory request |
+| `controller_netapp_shift_disk_perms_init_limits_cpu` | string | 200m | NetApp Shift disk-permission init container CPU limit |
+| `controller_netapp_shift_disk_perms_init_limits_memory` | string | 64Mi | NetApp Shift disk-permission init container memory limit |
+| `populator_nutanix_nfs_image_fqin` | string | (empty) | Nutanix NFS populator image |
+
+Float values are plain numbers (e.g. `0.5`). List values accept whitespace- or comma-separated items:
+
+```bash
+kubectl mtv settings set --setting controller_cors_allowed_origins \
+  --value "https://console.example.com https://ops.example.com"
+kubectl mtv settings set --setting controller_hyperv_warm_copy_scratch_factor --value 0.5
+```
+
 ### Copy Appliance Settings (Extended)
 
 When `feature_copy_appliance` is enabled, additional settings are available via `--all`:

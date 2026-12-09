@@ -301,7 +301,7 @@ func TestSupportedSettings_NameFieldConsistency(t *testing.T) {
 		if def.Description == "" {
 			t.Errorf("SupportedSettings[%q] has empty Description", key)
 		}
-		if def.Type != TypeString && def.Type != TypeBool && def.Type != TypeInt {
+		if !isValidSettingType(def.Type) {
 			t.Errorf("SupportedSettings[%q] has invalid Type %q", key, def.Type)
 		}
 	}
@@ -315,7 +315,7 @@ func TestAllSettings_NameFieldConsistency(t *testing.T) {
 		if def.Description == "" {
 			t.Errorf("AllSettings[%q] has empty Description", key)
 		}
-		if def.Type != TypeString && def.Type != TypeBool && def.Type != TypeInt {
+		if !isValidSettingType(def.Type) {
 			t.Errorf("AllSettings[%q] has invalid Type %q", key, def.Type)
 		}
 	}
@@ -326,5 +326,15 @@ func TestSupportedSettingNames_AllExistInAllSettings(t *testing.T) {
 		if _, ok := AllSettings[name]; !ok {
 			t.Errorf("SupportedSettingNames entry %q not found in AllSettings", name)
 		}
+	}
+}
+
+// isValidSettingType reports whether t is a known SettingType.
+func isValidSettingType(t SettingType) bool {
+	switch t {
+	case TypeString, TypeBool, TypeInt, TypeFloat, TypeStringSlice:
+		return true
+	default:
+		return false
 	}
 }

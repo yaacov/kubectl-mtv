@@ -289,8 +289,8 @@ func TestValidateAndConvertValue_Int(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if result != "42" {
-		t.Errorf("expected \"42\", got %v", result)
+	if result != 42 {
+		t.Errorf("expected 42, got %v", result)
 	}
 }
 
@@ -324,5 +324,155 @@ func TestValidateAndConvertValue_EmptyString(t *testing.T) {
 	}
 	if result != "" {
 		t.Errorf("expected empty string, got %v", result)
+	}
+}
+
+// --- extractSettingValue: float and string-slice ---
+
+func TestExtractSettingValue_FloatFromFloat64(t *testing.T) {
+	spec := map[string]interface{}{"scratch": 0.5}
+	def := SettingDefinition{Name: "scratch", Type: TypeFloat, Default: 0.3}
+	sv := extractSettingValue(spec, def)
+
+	if !sv.IsSet {
+		t.Error("expected IsSet=true")
+	}
+	if sv.Value != 0.5 {
+		t.Errorf("expected Value=0.5, got %v", sv.Value)
+	}
+}
+
+func TestExtractSettingValue_FloatFromString(t *testing.T) {
+	spec := map[string]interface{}{"scratch": "0.25"}
+	def := SettingDefinition{Name: "scratch", Type: TypeFloat, Default: 0.3}
+	sv := extractSettingValue(spec, def)
+
+	if sv.Value != 0.25 {
+		t.Errorf("expected Value=0.25 from string, got %v", sv.Value)
+	}
+}
+
+func TestExtractSettingValue_StringSliceFromList(t *testing.T) {
+	spec := map[string]interface{}{"cors": []interface{}{"https://a.example.com", "https://b.example.com"}}
+	def := SettingDefinition{Name: "cors", Type: TypeStringSlice, Default: nil}
+	sv := extractSettingValue(spec, def)
+
+	if !sv.IsSet {
+		t.Error("expected IsSet=true")
+	}
+	got, ok := sv.Value.([]string)
+	if !ok {
+		t.Fatalf("expected []string, got %T", sv.Value)
+	}
+	if len(got) != 2 || got[0] != "https://a.example.com" || got[1] != "https://b.example.com" {
+		t.Errorf("unexpected slice value: %v", got)
+	}
+}
+
+func TestExtractSettingValue_StringSliceFromString(t *testing.T) {
+	spec := map[string]interface{}{"cors": "https://a.example.com https://b.example.com"}
+	def := SettingDefinition{Name: "cors", Type: TypeStringSlice, Default: nil}
+	sv := extractSettingValue(spec, def)
+
+	got, ok := sv.Value.([]string)
+	if !ok {
+		t.Fatalf("expected []string, got %T", sv.Value)
+	}
+	if len(got) != 2 {
+		t.Errorf("expected 2 origins, got %v", got)
+	}
+}
+
+// --- validateAndConvertValue: float and string-slice ---
+
+func TestValidateAndConvertValue_Float(t *testing.T) {
+	def := SettingDefinition{Type: TypeFloat}
+	result, err := validateAndConvertValue("0.3", def)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if result != 0.3 {
+		t.Errorf("expected 0.3, got %v", result)
+	}
+}
+
+func TestValidateAndConvertValue_FloatInvalid(t *testing.T) {
+	def := SettingDefinition{Type: TypeFloat}
+	_, err := validateAndConvertValue("not-a-number", def)
+	if err == nil {
+		t.Error("expected error for invalid float value")
+	}
+	if !strings.Contains(err.Error(), "expected number") {
+		t.Errorf("expected float error message, got: %s", err.Error())
+	}
+}
+
+func TestValidateAndConvertValue_StringSliceWhitespace(t *testing.T) {
+	def := SettingDefinition{Type: TypeStringSlice}
+	result, err := validateAndConvertValue("https://a.example.com https://b.example.com", def)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	got, ok := result.([]string)
+	if !ok {
+		t.Fatalf("expected []string, got %T", result)
+	}
+	if len(got) != 2 || got[0] != "https://a.example.com" || got[1] != "https://b.example.com" {
+		t.Errorf("unexpected slice value: %v", got)
+	}
+}
+
+func TestValidateAndConvertValue_StringSliceCommaSeparated(t *testing.T) {
+	def := SettingDefinition{Type: TypeStringSlice}
+	result, err := validateAndConvertValue("https://a.example.com,https://b.example.com", def)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	got := result.([]string)
+	if len(got) != 2 {
+		t.Errorf("expected 2 origins, got %v", got)
+	}
+}
+
+func TestValidateAndConvertValue_StringSliceEmpty(t *testing.T) {
+	def := SettingDefinition{Type: TypeStringSlice}
+	_, err := validateAndConvertValue("", def)
+	if err == nil {
+		t.Error("expected error for empty slice value")
+	}
+}
+
+// --- FormatValue / FormatDefault ---
+
+func TestFormatValue_Float(t *testing.T) {
+	sv := SettingValue{Value: 0.3, IsSet: true}
+	if got := FormatValue(sv); got != "0.3" {
+		t.Errorf("FormatValue(0.3) = %q, want %q", got, "0.3")
+	}
+}
+
+func TestFormatValue_StringSlice(t *testing.T) {
+	sv := SettingValue{Value: []string{"https://a.example.com", "https://b.example.com"}, IsSet: true}
+	if got := FormatValue(sv); got != "https://a.example.com https://b.example.com" {
+		t.Errorf("FormatValue(slice) = %q", got)
+	}
+}
+
+func TestFormatDefault_Float(t *testing.T) {
+	def := SettingDefinition{Default: 0.3}
+	if got := FormatDefault(def); got != "0.3" {
+		t.Errorf("FormatDefault(0.3) = %q, want %q", got, "0.3")
+	}
+}
+
+func TestValidateAndConvertValue_StringSliceNewlineSeparated(t *testing.T) {
+	def := SettingDefinition{Type: TypeStringSlice}
+	result, err := validateAndConvertValue("https://a.example.com\nhttps://b.example.com\r\nhttps://c.example.com", def)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	got := result.([]string)
+	if len(got) != 3 || got[0] != "https://a.example.com" || got[1] != "https://b.example.com" || got[2] != "https://c.example.com" {
+		t.Errorf("unexpected slice value: %v", got)
 	}
 }
