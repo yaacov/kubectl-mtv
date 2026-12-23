@@ -171,6 +171,15 @@ The following settings are available via `--all` (and via `settings set` / `sett
 | `controller_netapp_shift_disk_perms_init_limits_cpu` | string | 200m | NetApp Shift disk-permission init container CPU limit |
 | `controller_netapp_shift_disk_perms_init_limits_memory` | string | 64Mi | NetApp Shift disk-permission init container memory limit |
 | `populator_nutanix_nfs_image_fqin` | string | (empty) | Nutanix NFS populator image |
+| `populator_nutanix_http_image_fqin` | string | (empty) | Nutanix HTTP populator image |
+| `populator_nutanix_http_container_limits_memory` | string | 512Mi | Nutanix HTTP Volume Populator memory limit |
+| `populator_nutanix_http_container_requests_memory` | string | 128Mi | Nutanix HTTP Volume Populator memory request |
+| `controller_nutanix_http_max_inflight_central` | int | 2 | Max concurrent Nutanix HTTP populator downloads per Prism Central provider |
+| `controller_nutanix_http_max_inflight_element` | int | 10 | Max concurrent Nutanix HTTP populator downloads per Prism Element provider |
+| `deep_inspection_container_limits_cpu` | string | 2000m | Deep inspection CPU limit |
+| `deep_inspection_container_limits_memory` | string | 4Gi | Deep inspection memory limit |
+| `deep_inspection_container_requests_cpu` | string | 100m | Deep inspection CPU request |
+| `deep_inspection_container_requests_memory` | string | 512Mi | Deep inspection memory request |
 
 Float values are plain numbers (e.g. `0.5`). List values accept whitespace- or comma-separated items:
 
@@ -190,7 +199,6 @@ When `feature_copy_appliance` is enabled, additional settings are available via 
 | `copy_appliance_template_base_disk_container_image_fqin` | string | (empty) | Base disk container image for copy appliance templates |
 | `copy_appliance_template_cpu` | string | 2 | CPU cores for copy appliance template |
 | `copy_appliance_template_memory_mib` | string | 4096 | Memory in MiB for copy appliance template |
-| `copy_appliance_container_image_fqin` | string | (empty) | Copy appliance container image |
 | `copy_appliance_ssh_user` | string | root | SSH user for copy appliance connections |
 
 ```bash

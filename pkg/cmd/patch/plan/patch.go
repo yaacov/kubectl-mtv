@@ -46,7 +46,6 @@ type PatchPlanOptions struct {
 	ConversionTempStorageSize  string
 	SkipZoneNodeSelector       bool
 	CustomizationScripts       string
-	VirtV2vImage               string
 	XfsCompatibility           bool
 
 	// Additional plan fields
@@ -418,13 +417,6 @@ func PatchPlan(opts PatchPlanOptions) error {
 			"namespace":  scriptsNamespace,
 		}
 		klog.V(2).Infof("Updated customization scripts to '%s/%s'", scriptsNamespace, scriptsName)
-		planUpdated = true
-	}
-
-	// Update virt-v2v image if provided
-	if opts.VirtV2vImage != "" {
-		patchSpec["virtV2vImage"] = opts.VirtV2vImage
-		klog.V(2).Infof("Updated virt-v2v image to '%s'", opts.VirtV2vImage)
 		planUpdated = true
 	}
 

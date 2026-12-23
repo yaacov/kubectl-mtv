@@ -613,7 +613,6 @@ kubectl mtv create plan --name <name> --source <provider> --vms <vm-selection> [
 - `--conversion-temp-storage-class`: Storage class for temporary conversion PVCs (useful for large VM migrations)
 - `--conversion-temp-storage-size`: Size of temporary conversion PVC (e.g. '30Gi', '1Ti')
 - `--customization-scripts`: ConfigMap (namespace/name or name); script keys: N_win_firstboot_*.ps1, N_linux_run_*.sh, N_linux_firstboot_*.sh
-- `--virt-v2v-image`: Override global virt-v2v container image for this plan
 - `--skip-zone-node-selector`: Skip zone-based node selector for migrated VMs (EC2 only)
 
 **Optional Advanced Flags:**
@@ -971,7 +970,6 @@ kubectl mtv patch plan --plan-name <plan-name> [flags]
 - `--conversion-temp-storage-class`: Storage class for temporary conversion PVCs
 - `--conversion-temp-storage-size`: Size of temporary conversion PVC
 - `--customization-scripts`: ConfigMap (namespace/name or name); script keys: N_win_firstboot_*.ps1, N_linux_run_*.sh, N_linux_firstboot_*.sh
-- `--virt-v2v-image`: Override virt-v2v container image for this plan
 - `--skip-zone-node-selector`: Skip zone-based node selector (EC2 only)
 - `--preserve-cluster-cpu-model`: Preserve CPU model from oVirt/RHV cluster (oVirt/RHV only)
 - `--preserve-static-ips`: Preserve static IPs during migration (vSphere/Hyper-V/oVirt/Nutanix)

@@ -222,10 +222,6 @@ kubectl mtv patch plan --plan-name large-migration \
 kubectl mtv patch plan --plan-name windows-migration \
   --customization-scripts migration-scripts/windows-customizations
 
-# Override virt-v2v image for specific migration scenario
-kubectl mtv patch plan --plan-name custom-v2v-migration \
-  --virt-v2v-image registry.example.com/custom-virt-v2v:latest
-
 # Skip zone node selector for EC2 migrations (EC2 only)
 kubectl mtv patch plan --plan-name ec2-migration \
   --skip-zone-node-selector true

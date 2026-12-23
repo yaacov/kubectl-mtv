@@ -1055,12 +1055,6 @@
           "required": false
         },
         {
-          "name": "virt-v2v-image",
-          "type": "string",
-          "description": "Override global virt-v2v container image for this plan",
-          "required": false
-        },
-        {
           "name": "vms",
           "type": "string",
           "description": "List of VM names (comma-separated), path to YAML/JSON file (prefix with @), or query string (prefix with 'where ')",
@@ -4693,7 +4687,7 @@
       ],
       "path_string": "health",
       "description": "Check the health and deployment status of the MTV/Forklift system",
-      "long_description": "Perform comprehensive health checks on the MTV/Forklift migration system.\n\nThis command checks:\n- MTV Operator installation and version\n- ForkliftController configuration (feature flags, VDDK image, custom images)\n- Forklift pod health (status, restarts, OOMKilled)\n- Provider connectivity and readiness\n- Migration plan status and issues\n- Pod logs for errors and warnings (can be skipped with --skip-logs)\n\nNamespace behavior:\n  Forklift OPERATOR components (controller, pods, logs) are always checked in\n  the auto-detected operator namespace (typically openshift-mtv), regardless\n  of the --namespace flag.\n\n  The --namespace and --all-namespaces flags control the scope for USER RESOURCES:\n  - Providers: checked in the specified namespace or all namespaces with --all-namespaces\n  - Plans: checked in the specified namespace or all namespaces with --all-namespaces\n\n  Configuration warnings (e.g., missing VDDK image for vSphere migrations)\n  only appear if relevant providers exist in the scoped namespace(s).\n  Use --all-namespaces to check all namespaces cluster-wide.\n\nExamples:\n  # Check health in the default MTV namespace (includes log analysis)\n  kubectl mtv health\n\n  # Check health with JSON output\n  kubectl mtv health --output json\n\n  # Check health for providers/plans in a specific namespace\n  kubectl mtv health --namespace my-namespace\n\n  # Check health across all namespaces (recommended for full cluster check)\n  kubectl mtv health --all-namespaces\n\n  # Check health without log analysis (faster)\n  kubectl mtv health --skip-logs\n\n  # Check health with more log lines analyzed\n  kubectl mtv health --log-lines 200",
+      "long_description": "Perform comprehensive health checks on the MTV/Forklift migration system.\n\nThis command checks:\n- Cluster platform info (Kubernetes/OpenShift version, KubeVirt/OpenShift Virtualization version)\n- MTV Operator installation and version\n- ForkliftController configuration (feature flags, VDDK image, custom images)\n- Forklift pod health (status, restarts, OOMKilled)\n- Provider connectivity and readiness\n- Migration plan status and issues\n- Pod logs for errors and warnings (can be skipped with --skip-logs)\n\nNamespace behavior:\n  Forklift OPERATOR components (controller, pods, logs) are always checked in\n  the auto-detected operator namespace (typically openshift-mtv), regardless\n  of the --namespace flag.\n\n  The --namespace and --all-namespaces flags control the scope for USER RESOURCES:\n  - Providers: checked in the specified namespace or all namespaces with --all-namespaces\n  - Plans: checked in the specified namespace or all namespaces with --all-namespaces\n\n  Configuration warnings (e.g., missing VDDK image for vSphere migrations)\n  only appear if relevant providers exist in the scoped namespace(s).\n  Use --all-namespaces to check all namespaces cluster-wide.\n\nExamples:\n  # Check health in the default MTV namespace (includes log analysis)\n  kubectl mtv health\n\n  # Check health with JSON output\n  kubectl mtv health --output json\n\n  # Check health for providers/plans in a specific namespace\n  kubectl mtv health --namespace my-namespace\n\n  # Check health across all namespaces (recommended for full cluster check)\n  kubectl mtv health --all-namespaces\n\n  # Check health without log analysis (faster)\n  kubectl mtv health --skip-logs\n\n  # Check health with more log lines analyzed\n  kubectl mtv health --log-lines 200",
       "usage": "kubectl-mtv health [flags]",
       "category": "read",
       "flags": [
@@ -5486,12 +5480,6 @@
           "type": "bool",
           "default": false,
           "description": "Use compatibility devices (SATA bus, E1000E NIC) when skipGuestConversion is true (true/false)",
-          "required": false
-        },
-        {
-          "name": "virt-v2v-image",
-          "type": "string",
-          "description": "Override global virt-v2v container image for this plan",
           "required": false
         },
         {
@@ -6403,8 +6391,14 @@
     {
       "name": "no-color",
       "type": "bool",
-      "default": true,
+      "default": false,
       "description": "Disable colored output (also respects NO_COLOR env var)",
+      "required": false
+    },
+    {
+      "name": "proxy-url",
+      "type": "string",
+      "description": "Proxy URL to use for requests to the API server",
       "required": false
     },
     {
