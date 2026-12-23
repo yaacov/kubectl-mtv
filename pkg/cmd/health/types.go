@@ -28,6 +28,7 @@ type HealthReport struct {
 	Timestamp       time.Time        `json:"timestamp" yaml:"timestamp"`
 	OverallStatus   HealthStatus     `json:"overallStatus" yaml:"overallStatus"`
 	Operator        OperatorHealth   `json:"operator" yaml:"operator"`
+	Platform        PlatformHealth   `json:"platform" yaml:"platform"`
 	Controller      ControllerHealth `json:"controller" yaml:"controller"`
 	Pods            []PodHealth      `json:"pods" yaml:"pods"`
 	LogAnalysis     []LogAnalysis    `json:"logAnalysis,omitempty" yaml:"logAnalysis,omitempty"`
@@ -51,6 +52,23 @@ type HealthSummary struct {
 	TotalIssues      int `json:"totalIssues" yaml:"totalIssues"`
 	CriticalIssues   int `json:"criticalIssues" yaml:"criticalIssues"`
 	WarningIssues    int `json:"warningIssues" yaml:"warningIssues"`
+}
+
+// PlatformHealth contains cluster platform information: Kubernetes or
+// OpenShift version, and KubeVirt / OpenShift Virtualization version.
+// On OpenShift the downstream versions are authoritative; upstream versions
+// are kept for reference.
+type PlatformHealth struct {
+	KubernetesVersion              string `json:"kubernetesVersion,omitempty" yaml:"kubernetesVersion,omitempty"`
+	IsOpenShift                    bool   `json:"isOpenShift" yaml:"isOpenShift"`
+	OpenShiftVersion               string `json:"openshiftVersion,omitempty" yaml:"openshiftVersion,omitempty"`
+	KubeVirtInstalled              bool   `json:"kubevirtInstalled" yaml:"kubevirtInstalled"`
+	KubeVirtVersion                string `json:"kubevirtVersion,omitempty" yaml:"kubevirtVersion,omitempty"`
+	KubeVirtPhase                  string `json:"kubevirtPhase,omitempty" yaml:"kubevirtPhase,omitempty"`
+	KubeVirtNamespace              string `json:"kubevirtNamespace,omitempty" yaml:"kubevirtNamespace,omitempty"`
+	IsOpenShiftVirtualization      bool   `json:"isOpenShiftVirtualization" yaml:"isOpenShiftVirtualization"`
+	OpenShiftVirtualizationVersion string `json:"openshiftVirtualizationVersion,omitempty" yaml:"openshiftVirtualizationVersion,omitempty"`
+	Error                          string `json:"error,omitempty" yaml:"error,omitempty"`
 }
 
 // OperatorHealth contains operator health information

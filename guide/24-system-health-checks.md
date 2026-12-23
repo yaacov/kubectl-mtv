@@ -11,12 +11,13 @@ The `health` command provides comprehensive diagnostics for the MTV/Forklift mig
 
 Running `kubectl mtv health` performs the following checks in order:
 
-1. **Operator** -- Verifies that the MTV operator is installed, detects its version and namespace.
-2. **ForkliftController** -- Checks for the ForkliftController CR, inspects feature flags, VDDK image, custom images, log level, and status conditions.
-3. **Pods** -- Lists all Forklift operator pods and checks their status, readiness, restart counts, and termination reasons (e.g., OOMKilled).
-4. **Log Analysis** -- Optionally scans recent pod logs for errors and warnings.
-5. **Providers** -- Inspects provider connectivity, readiness, validation, and inventory status.
-6. **Plans** -- Checks migration plan readiness, status, VM counts, and failure counts.
+1. **Cluster** -- Detects the platform (OpenShift or upstream Kubernetes) and reports its version, plus the KubeVirt or OpenShift Virtualization version (only one is shown, depending on the platform). On OpenShift clusters the downstream OCP version is shown instead of the upstream Kubernetes GitVersion, and on OpenShift Virtualization the downstream product version (from the HyperConverged CR or the `kubevirt-hyperconverged-operator` CSV) is shown instead of the upstream KubeVirt version.
+2. **Operator** -- Verifies that the MTV operator is installed, detects its version and namespace.
+3. **ForkliftController** -- Checks for the ForkliftController CR, inspects feature flags, VDDK image, custom images, log level, and status conditions.
+4. **Pods** -- Lists all Forklift operator pods and checks their status, readiness, restart counts, and termination reasons (e.g., OOMKilled).
+5. **Log Analysis** -- Optionally scans recent pod logs for errors and warnings.
+6. **Providers** -- Inspects provider connectivity, readiness, validation, and inventory status.
+7. **Plans** -- Checks migration plan readiness, status, VM counts, and failure counts.
 
 The report concludes with a list of detected issues (with severity levels), a summary of counts, and concrete recommendations.
 
@@ -67,6 +68,10 @@ NO_COLOR=1 kubectl mtv health | tee health-report.txt
 ## Understanding the Report
 
 The table output is organized into clearly labeled sections:
+
+### Cluster
+
+Shows the detected platform (`OpenShift` or `Kubernetes`) and its version. On OpenShift clusters the downstream OCP version is displayed instead of the upstream Kubernetes GitVersion. On OpenShift Virtualization only the downstream OpenShift Virtualization version (e.g. `5.0.3`) is displayed instead of the upstream KubeVirt version (e.g. `v1.9.1`) -- KubeVirt is implied and not shown. On upstream clusters, whether KubeVirt is installed, its namespace, and version are shown; if KubeVirt's phase is not `Deployed`, it is appended to the version in parentheses (e.g. `v1.3.0 (Failed)`); the same format is used on the `OpenShift Virtualization` line on OpenShift Virtualization clusters. When the downstream versions are shown, the upstream Kubernetes GitVersion and upstream KubeVirt version are omitted from the table/JSON output.
 
 ### Operator Status
 
