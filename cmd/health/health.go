@@ -30,6 +30,7 @@ func NewHealthCmd(kubeConfigFlags *genericclioptions.ConfigFlags, globalConfig G
 		Long: `Perform comprehensive health checks on the MTV/Forklift migration system.
 
 This command checks:
+- Cluster platform info (Kubernetes/OpenShift version, KubeVirt/OpenShift Virtualization version)
 - MTV Operator installation and version
 - ForkliftController configuration (feature flags, VDDK image, custom images)
 - Forklift pod health (status, restarts, OOMKilled)

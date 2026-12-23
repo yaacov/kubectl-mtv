@@ -3,6 +3,7 @@ package health
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 )
@@ -11,7 +12,14 @@ import (
 func RunHealthCheck(ctx context.Context, configFlags *genericclioptions.ConfigFlags, opts HealthCheckOptions) (*HealthReport, error) {
 	report := NewHealthReport()
 
-	// 1. Check operator health
+	// 1. Check cluster platform (Kubernetes/OpenShift version, KubeVirt version).
+	// Optional informational check — give it a short child deadline so a stalled
+	// platform probe cannot consume the budget the MTV checks need.
+	platformCtx, platformCancel := context.WithTimeout(ctx, 15*time.Second)
+	report.Platform = CheckPlatformHealth(platformCtx, configFlags)
+	platformCancel()
+
+	// 2. Check operator health
 	report.Operator = CheckOperatorHealth(ctx, configFlags)
 
 	// ==========================================================================
@@ -75,7 +83,7 @@ func RunHealthCheck(ctx context.Context, configFlags *genericclioptions.ConfigFl
 		// Continue with best effort - operator might be installed but we couldn't verify
 	}
 
-	// 2. Check providers (user resources - can be in any namespace)
+	// 3. Check providers (user resources - can be in any namespace)
 	// Uses userNamespace if specified, or operatorNamespace as default, or all namespaces if requested
 	//
 	// NOTE: hasVSphereProvider and hasRemoteOpenShiftProvider are derived from the
@@ -125,7 +133,7 @@ func RunHealthCheck(ctx context.Context, configFlags *genericclioptions.ConfigFl
 		hasRemoteOpenShiftProvider = providerResult.HasRemoteOpenShiftProvider
 	}
 
-	// 3. Check controller health (operator component - ALWAYS in operatorNamespace)
+	// 4. Check controller health (operator component - ALWAYS in operatorNamespace)
 	controller, err := CheckControllerHealth(ctx, configFlags, operatorNamespace, hasVSphereProvider, hasRemoteOpenShiftProvider)
 	if err != nil {
 		report.AddIssue(
@@ -139,7 +147,7 @@ func RunHealthCheck(ctx context.Context, configFlags *genericclioptions.ConfigFl
 	report.Controller = controller
 	AnalyzeControllerHealth(&report.Controller, report)
 
-	// 4. Check pods health (operator components - ALWAYS in operatorNamespace)
+	// 5. Check pods health (operator components - ALWAYS in operatorNamespace)
 	pods, err := CheckPodsHealth(ctx, configFlags, operatorNamespace)
 	if err != nil {
 		report.AddIssue(
@@ -154,7 +162,7 @@ func RunHealthCheck(ctx context.Context, configFlags *genericclioptions.ConfigFl
 		AnalyzePodsHealth(pods, report)
 	}
 
-	// 5. Check logs (operator components - ALWAYS in operatorNamespace)
+	// 6. Check logs (operator components - ALWAYS in operatorNamespace)
 	if opts.CheckLogs {
 		logLines := opts.LogLines
 		if logLines <= 0 {
@@ -177,7 +185,7 @@ func RunHealthCheck(ctx context.Context, configFlags *genericclioptions.ConfigFl
 		}
 	}
 
-	// 6. Check plans (user resources - can be in any namespace)
+	// 7. Check plans (user resources - can be in any namespace)
 	// Uses userNamespace if specified, or operatorNamespace as default, or all namespaces if requested
 	planNS := userNamespace
 	if planNS == "" {

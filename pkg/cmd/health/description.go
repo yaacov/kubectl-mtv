@@ -13,6 +13,7 @@ import (
 func (r *HealthReport) ToDescription() *describe.Description {
 	b := describe.NewBuilder("MTV HEALTH REPORT")
 
+	r.buildPlatformSection(b)
 	r.buildOperatorSection(b)
 	r.buildControllerSection(b)
 	r.buildPodsSection(b)
@@ -22,6 +23,66 @@ func (r *HealthReport) ToDescription() *describe.Description {
 	r.buildSummarySection(b)
 
 	return b.Build()
+}
+
+func (r *HealthReport) buildPlatformSection(b *describe.Builder) {
+	b.Section("CLUSTER")
+
+	p := r.Platform
+
+	// Render whatever we detected; partial info beats none.
+	// Detection errors (as opposed to absent APIs) are shown as warnings below.
+	if p.KubernetesVersion == "" && !p.IsOpenShift {
+		b.FieldC("Platform", "unable to detect", output.Yellow)
+	} else if p.IsOpenShift {
+		b.Field("Platform", "OpenShift")
+		if p.OpenShiftVersion != "" {
+			// Show the downstream OCP version instead of the upstream Kubernetes GitVersion
+			b.FieldC("OpenShift Version", p.OpenShiftVersion, output.Green)
+		}
+	} else {
+		b.Field("Platform", "Kubernetes")
+		b.Field("Kubernetes Version", p.KubernetesVersion)
+	}
+
+	if p.Error != "" {
+		b.FieldC("Detection Warnings", p.Error, output.Yellow)
+	}
+
+	if p.IsOpenShiftVirtualization {
+		// OpenShift Virtualization implies KubeVirt; show only the downstream product version
+		v := p.OpenShiftVirtualizationVersion
+		if v == "" {
+			v = "unknown"
+		}
+		v, broken := appendPhaseIfBroken(v, p.KubeVirtPhase)
+		if broken {
+			b.FieldC("OpenShift Virtualization", v, output.Red)
+		} else {
+			b.FieldC("OpenShift Virtualization", v, output.Green)
+		}
+		return
+	}
+
+	if !p.KubeVirtInstalled {
+		b.FieldC("KubeVirt", "Not detected", output.Blue)
+		return
+	}
+
+	b.FieldC("KubeVirt", "Installed", output.Green)
+	if p.KubeVirtNamespace != "" {
+		b.Field("KubeVirt Namespace", p.KubeVirtNamespace)
+	}
+
+	// Show the phase only when it is not healthy, appended to the version
+	version, broken := appendPhaseIfBroken(p.KubeVirtVersion, p.KubeVirtPhase)
+	if version != "" {
+		if broken {
+			b.FieldC("KubeVirt Version", version, output.Red)
+		} else {
+			b.Field("KubeVirt Version", version)
+		}
+	}
 }
 
 func (r *HealthReport) buildOperatorSection(b *describe.Builder) {
@@ -312,6 +373,19 @@ func (r *HealthReport) buildSummarySection(b *describe.Builder) {
 		}
 		b.EndSubSection()
 	}
+}
+
+// appendPhaseIfBroken appends " (<phase>)" to version when phase is set and not
+// "Deployed". Returns the possibly-updated version and whether it is broken.
+// An empty version becomes "unknown" when broken.
+func appendPhaseIfBroken(version, phase string) (string, bool) {
+	if phase == "" || phase == "Deployed" {
+		return version, false
+	}
+	if version == "" {
+		version = "unknown"
+	}
+	return version + " (" + phase + ")", true
 }
 
 // boolPtrStr formats a *bool for display.

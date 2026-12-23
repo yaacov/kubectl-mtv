@@ -53,7 +53,7 @@ help:
 ## install-tools: Install golangci-lint and other development tools
 .PHONY: install-tools
 install-tools:
-	go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 	@echo "Tools installed successfully. Make sure $(shell go env GOPATH)/bin is in your PATH to use them directly."
 
 kubemtv_cmd := main.go

@@ -1257,12 +1257,13 @@ kubectl mtv health [flags]
 - `--all-namespaces, -A`: Scan providers and plans across all namespaces
 
 **Checks performed:**
-1. Operator installation and version
-2. ForkliftController status and feature flags
-3. Forklift pod health (status, restarts, OOM)
-4. Pod log analysis (errors and warnings)
-5. Provider connectivity and readiness
-6. Migration plan status
+1. Cluster platform info (OpenShift/Kubernetes version, KubeVirt/OpenShift Virtualization version)
+2. Operator installation and version
+3. ForkliftController status and feature flags
+4. Forklift pod health (status, restarts, OOM)
+5. Pod log analysis (errors and warnings)
+6. Provider connectivity and readiness
+7. Migration plan status
 
 **Examples:**
 ```bash
