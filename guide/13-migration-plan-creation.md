@@ -612,18 +612,6 @@ Script files in the ConfigMap must follow the naming conventions:
 - Windows: `[0-9]+_win_firstboot_[description].ps1`
 - Linux: `[0-9]+_linux_(run|firstboot)_[description].sh`
 
-### Custom virt-v2v Image
-
-Override the global virt-v2v container image for a specific plan:
-
-```bash
-# Use a custom virt-v2v image for this plan
-kubectl mtv create plan --name custom-v2v \
-  --source vsphere-prod \
-  --virt-v2v-image registry.example.com/custom-virt-v2v:latest \
-  --vms "special-vm-01"
-```
-
 ### Skip Zone Node Selector (EC2 only)
 
 For EC2 migrations, skip the automatic zone-based node selector:

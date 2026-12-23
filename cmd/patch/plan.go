@@ -36,7 +36,6 @@ func NewPlanCmd(kubeConfigFlags *genericclioptions.ConfigFlags) *cobra.Command {
 	var conversionTempStorageSize string
 	var skipZoneNodeSelector bool
 	var customizationScripts string
-	var virtV2vImage string
 	var xfsCompatibility bool
 	var rdmAsLun bool
 	var scsiReservation bool
@@ -212,7 +211,6 @@ Affinity Syntax (KARL):
 				ConversionTempStorageSize:  conversionTempStorageSize,
 				SkipZoneNodeSelector:       skipZoneNodeSelector,
 				CustomizationScripts:       customizationScripts,
-				VirtV2vImage:               virtV2vImage,
 				XfsCompatibility:           xfsCompatibility,
 				XfsCompatibilityChanged:    xfsCompatibilityChanged,
 
@@ -294,7 +292,6 @@ Affinity Syntax (KARL):
 	cmd.Flags().StringVar(&conversionTempStorageSize, "conversion-temp-storage-size", "", "Size of temporary conversion PVC, e.g. '30Gi' or '1Ti' (only used when --conversion-temp-storage-class is set)")
 	flags.ExplicitBoolVar(cmd.Flags(), &skipZoneNodeSelector, "skip-zone-node-selector", false, "Skip adding zone-based node selector to migrated VMs (EC2 only) (true/false)")
 	cmd.Flags().StringVar(&customizationScripts, "customization-scripts", "", "ConfigMap (namespace/name or name); script keys: N_win_firstboot_*.ps1, N_linux_run_*.sh, N_linux_firstboot_*.sh")
-	cmd.Flags().StringVar(&virtV2vImage, "virt-v2v-image", "", "Override global virt-v2v container image for this plan")
 	cmd.Flags().StringVar(&enableNestedVirtualization, "enable-nested-virtualization", "", "Enable nested virtualization on target VMs (true/false/auto)")
 	flags.ExplicitBoolVar(cmd.Flags(), &xfsCompatibility, "xfs-compatibility", false, "Use XFS-compatible virt-v2v image for this plan (disables BTRFS support for this plan) (true/false)")
 
