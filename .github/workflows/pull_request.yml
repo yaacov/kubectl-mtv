@@ -23,6 +23,9 @@ jobs:
       - name: Run tests
         run: make test
 
+      - name: Check settings schema drift (offline)
+        run: make check-settings-schema
+
       - name: Run lint
         run: make lint
 

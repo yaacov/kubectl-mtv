@@ -6,10 +6,18 @@ description: Fetch the latest kubev2v/forklift Go dependency and produce an upda
 # Updating the Forklift Dependency
 
 Two steps: fetch latest, then plan from observed changes.
-Do not implement kubectl-mtv CLI, flags, inventory, or `SupportedSettingNames`. Do not commit -- the user will commit when ready.
+Do not implement kubectl-mtv CLI, flags, inventory, or settings-list changes. Do not commit -- the user will commit when ready.
 
 1. **Fetch latest** -- `go get @latest`, tidy, vendor, build.
-2. **Inspect and plan** -- diff the previous module against the new tree, regenerate settings for inspection, present an update plan, and **stop**.
+2. **Inspect and plan** -- diff the previous module against the new tree, verify the settings lists against the forklift spec (offline check), present an update plan, and **stop**.
+
+Settings need no codegen: kubectl-mtv discovers the ForkliftController schema
+from the installed CRD at runtime (`pkg/cmd/settings/catalog.go`). A forklift
+bump does not require settings changes for new fields to work -- they appear
+in `--all` automatically. The hand-maintained lists
+(`categories_generated.go`) only affect display/grouping and the default
+view (the `feature` category is what shows without --all), and that is what
+this step checks.
 
 ---
 
@@ -68,22 +76,36 @@ for rel in pkg/controller/provider/web pkg/provider; do
 done
 ```
 
-Regenerate settings and check curated names (this may rewrite `pkg/cmd/settings/types_generated.go`; include that diff in the plan):
+Settings are discovered from the installed CRD at runtime -- there is no codegen and nothing to regenerate. What must be checked is the hand-maintained lists against the NEW upstream spec.
+
+First, run the offline check (CI helper; no cluster needed -- it resolves the forklift module selected by go.mod via `go list -m`, or accepts an explicit path):
 
 ```bash
-make verify-defaults FORKLIFT_PATH=vendor/github.com/kubev2v/forklift
+./scripts/check-settings-schema.sh           # offline, no cluster
+# or against a specific spec file:
+./scripts/check-settings-schema.sh path/to/forkliftcontroller.go
 ```
 
-That runs `generate-settings` then `TestSupportedSettingNames_AllExistInAllSettings`. Use `FORKLIFT_PATH=vendor/...` so generated settings match the Go dependency. The Makefile default points at a local forklift checkout which may be a different version.
+It exits non-zero if a pinned category no longer exists upstream (investigate removal vs rename). Runtime ignores stale pins (CRD is the source of truth); CI fails so the drift gets investigated. It also prints an informational section:
 
-Do not use `scripts/verify-defaults.sh` here -- that compares operator YAML defaults and needs a full forklift git checkout, not the vendored module.
+- `Uncategorized in schema` -- new upstream fields; pin a category in `categories_generated.go` if you want one, otherwise leave `unclassified` (optional). A field pinned to `CategoryFeature` becomes part of the default view
 
-Then present the plan and **stop**. Do not edit CLI, flags, inventory, or `SupportedSettingNames`.
+The strict fixture test (`TestCategoryByName_AllExistInCRD`) compares the pinned category list against the captured CRD dump in `pkg/cmd/settings/testdata/forkliftcontroller_crd.json`. When the CRD changes, the fixture must be refreshed from a cluster with the new operator:
+
+```bash
+# oc get crd forkliftcontrollers.forklift.konveyor.io -o json > pkg/cmd/settings/testdata/forkliftcontroller_crd.json
+go test ./pkg/cmd/settings/   # fail loudly on drift
+```
+
+The fixture refresh is part of the plan you present (not something to do silently). If no cluster with the new operator is available, say so in the plan and rely on the offline check only.
+
+Then present the plan and **stop**. Do not edit CLI, flags, inventory, or the settings lists.
 
 Show:
 
 - Version bump (old -> new from `go.mod`)
-- Settings: generated file changed or not; test failures; proposed `SupportedSettingNames` / category edits
+- Settings: output of `./scripts/check-settings-schema.sh`; upstream fields added/removed/renamed; for each NEW field a proposed decision: pin `CategoryFeature` (default view) / another category / leave `unclassified` (not in default view). New fields need NO code changes to work -- pins are display decisions
+- Settings: whether the CRD fixture needs refreshing; whether any pinned name was removed upstream (investigate each -- removal vs rename, never a blind delete)
 - CRDs: each new/changed field, enum, or type, with the kubectl-mtv files that would change
 - Inventory: new endpoints or provider types, if known
 - What you recommend vs what is optional / needs a decision
@@ -96,23 +118,33 @@ The plan should follow what the diffs actually show. Unexpected upstream changes
 
 ## Planning Reference
 
-The only codegen from upstream types is `cmd/gen-settings`: it parses `ForkliftControllerSpec` and writes `pkg/cmd/settings/types_generated.go`. There is no generator for Plan/Provider/mapping/host/hook CRDs or inventory handlers -- those CLI and inventory changes are planned by reading the diffs and naming the kubectl-mtv files that would change.
+There is no codegen from upstream types. Settings are discovered from the installed ForkliftController CRD at runtime (`pkg/cmd/settings/catalog.go`); there is no generator for Plan/Provider/mapping/host/hook CRDs or inventory handlers either -- those CLI and inventory changes are planned by reading the diffs and naming the kubectl-mtv files that would change.
 
 Correctness checks already in this workflow:
 
 - `go build ./...` -- kubectl-mtv still compiles against the new Forklift types (renamed/removed fields, broken imports). It does not catch new optional fields, new enum values, or inventory JSON changes.
-- `make verify-defaults` -- generated settings match `ForkliftControllerSpec`, and every `SupportedSettingNames` entry still exists.
+- `./scripts/check-settings-schema.sh` -- offline CI helper; every `categories_generated.go` pin still exists in the forklift spec selected by `go.mod`; non-zero exit means investigate upstream removal/rename. Also reports new (uncategorized) fields.
+- `go test ./pkg/cmd/settings/` -- fixture-based tests (`pkg/cmd/settings/testdata/forkliftcontroller_crd.json`); refresh the fixture from the new operator to catch schema changes.
 
 There is no tool that checks whether create/patch/describe flags or inventory columns cover the CRD. Missing flags do not fail the build. If `go build` fails, report the errors in the plan and stop.
 
 ### Settings
 
-Settings come from the upstream `ForkliftControllerSpec` struct:
+Settings come from the installed ForkliftController CRD at runtime (single source of truth). No regeneration step exists or is needed:
 
-- `pkg/cmd/settings/types_generated.go` -- generated `AllSettings` map (do not hand-edit)
-- `pkg/cmd/settings/types.go` -- `SupportedSettingNames` curated list + type definitions
+- `pkg/cmd/settings/catalog.go` -- CRD schema -> SettingDefinition mapping; discovers fields, types, defaults, descriptions. Works automatically for new upstream fields (they show up in `--all`)
+- `pkg/cmd/settings/categories_generated.go` -- `categoryByName`: best-effort display category per known field (hand-maintained nicety; unlisted fields show as `unclassified`). The `feature` category is visible in the default view; everything else is hidden (`--all` only)
+- `pkg/cmd/settings/types.go` -- type definitions and category order
+- `pkg/cmd/settings/testdata/forkliftcontroller_crd.json` -- captured CRD dump for fixture tests; refresh when the operator's CRD changes
 
-If `TestSupportedSettingNames_AllExistInAllSettings` fails, a setting was removed upstream -- note removing it from `SupportedSettingNames`. New settings appear in `--all` output; note any worth promoting. A new category would need `SettingCategory` / `CategoryOrder` in `types.go` and `sectionToCategory` in `cmd/gen-settings/main.go`.
+Drift rules (apply in this order when the checks fail):
+
+1. `categoryByName` entry missing from the spec -> likely upstream removed/renamed the field. Investigate the `forkliftcontroller.go` diff; only then remove/rename the entry. Never delete to make a check pass.
+2. Field in the spec with no category pin -> shows as `unclassified`; add a `categoryByName` entry only if you want it grouped (optional).
+3. Field that should appear in the default view -> pin it to `CategoryFeature` in `categories_generated.go`. Note: new upstream fields are hidden by default (`--all` only) until pinned to `feature`; flag proposed promotions in the plan.
+4. A brand-new category -> needs `SettingCategory` / `CategoryOrder` in `types.go` plus entries in `categories_generated.go`; call it out in the plan.
+
+CRD-test expectation: after a fixture refresh, `TestCategoryByName_AllExistInCRD` pins exactly what remains -- it fails loudly so removals are investigated, not missed.
 
 ### Plan CRD
 

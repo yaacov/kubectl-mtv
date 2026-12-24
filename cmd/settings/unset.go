@@ -3,8 +3,6 @@ package settings
 import (
 	"context"
 	"fmt"
-	"sort"
-	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -50,12 +48,13 @@ Examples:
 				return err
 			}
 
-			def := settings.GetSettingDefinition(settingName)
-			if def != nil {
-				fmt.Printf("Setting '%s' removed (will use default: %s)\n", settingName, settings.FormatDefault(*def))
-			} else {
-				fmt.Printf("Setting '%s' removed\n", settingName)
+			if catalog := resolveCatalogForCompletion(ctx, kubeConfigFlags); catalog != nil {
+				if def, ok := catalog.Get(settingName); ok {
+					fmt.Printf("Setting '%s' removed (will use default: %s)\n", settingName, settings.FormatDefault(def))
+					return nil
+				}
 			}
+			fmt.Printf("Setting '%s' removed\n", settingName)
 			return nil
 		},
 	}
@@ -65,19 +64,9 @@ Examples:
 		_ = err
 	}
 
-	_ = cmd.RegisterFlagCompletionFunc("setting", unsetSettingCompletion)
+	_ = cmd.RegisterFlagCompletionFunc("setting", func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+		return settingNameCompletions(kubeConfigFlags, toComplete)
+	})
 
 	return cmd
-}
-
-// unsetSettingCompletion provides completion for the --setting flag.
-func unsetSettingCompletion(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
-	var completions []string
-	for name := range settings.SupportedSettings {
-		if strings.HasPrefix(name, toComplete) {
-			completions = append(completions, name)
-		}
-	}
-	sort.Strings(completions)
-	return completions, cobra.ShellCompDirectiveNoFileComp
 }

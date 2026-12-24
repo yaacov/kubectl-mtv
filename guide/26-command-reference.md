@@ -1287,7 +1287,7 @@ View and configure ForkliftController settings.
 
 #### settings get [--setting SETTING]
 
-Get current setting values.
+Get current setting values. Settings are discovered from the installed ForkliftController CRD at runtime; the available fields, types, and defaults match the operator version in use. `--setting` accepts any setting present in the installed CRD; values are validated against the CRD schema type when set.
 
 ```bash
 kubectl mtv settings [flags]
@@ -1296,14 +1296,14 @@ kubectl mtv settings get [--setting <setting-name>] [flags]
 
 **Flags:**
 - `--output, -o`: Output format (table, json, yaml, markdown)
-- `--all`: Include all settings (supported + extended)
+- `--all`: Show every setting in the installed CRD, including hidden ones (not just the feature flags)
 
 **Examples:**
 ```bash
-# View all supported settings
+# View the feature flags
 kubectl mtv settings
 
-# View all settings including extended ones
+# View every setting present in the installed CRD, including hidden ones
 kubectl mtv settings --all
 
 # Get a specific setting

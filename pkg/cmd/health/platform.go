@@ -38,12 +38,6 @@ var (
 		Version:  "v1beta1",
 		Resource: "hyperconvergeds",
 	}
-
-	clusterServiceVersionGVR = schema.GroupVersionResource{
-		Group:    "operators.coreos.com",
-		Version:  "v1alpha1",
-		Resource: "clusterserviceversions",
-	}
 )
 
 // usableVersion reports whether v looks like a human-readable version rather
@@ -221,7 +215,7 @@ func hcoOperatorVersion(hco *unstructured.Unstructured) string {
 // findOpenShiftVirtCSVVersion looks for the kubevirt-hyperconverged-operator CSV
 // in any namespace and returns its spec.version, or "" if not found.
 func findOpenShiftVirtCSVVersion(ctx context.Context, dynamicClient dynamic.Interface) (string, error) {
-	csvList, err := dynamicClient.Resource(clusterServiceVersionGVR).List(ctx, metav1.ListOptions{})
+	csvList, err := dynamicClient.Resource(client.ClusterServiceVersionsGVR).List(ctx, metav1.ListOptions{})
 	if err != nil {
 		return "", err
 	}

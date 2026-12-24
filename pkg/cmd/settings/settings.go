@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"sort"
 	"strconv"
 	"strings"
 	"unicode"
@@ -22,7 +21,7 @@ import (
 type GetSettingsOptions struct {
 	ConfigFlags *genericclioptions.ConfigFlags
 	SettingName string // optional: get a specific setting
-	AllSettings bool   // if true, return all settings (supported + extended)
+	AllSettings bool   // if true, return all settings in the cluster schema (including hidden); otherwise only the feature flags
 }
 
 // SetSettingOptions contains options for setting a value.
@@ -80,8 +79,14 @@ func wrapClusterError(err error, operation string) error {
 // GetSettings retrieves the current ForkliftController settings.
 // If settingName is empty, settings are returned based on AllSettings flag.
 // If settingName is specified, only that setting is returned.
-// If AllSettings is true, all settings (supported + extended) are returned.
+// If AllSettings is true, all settings in the cluster schema (including
+// hidden ones) are returned; otherwise only the feature flags.
 func GetSettings(ctx context.Context, opts GetSettingsOptions) ([]SettingValue, error) {
+	catalog, err := ResolveCatalog(ctx, opts.ConfigFlags)
+	if err != nil {
+		return nil, err
+	}
+
 	// Get the MTV operator namespace
 	operatorNamespace := client.GetMTVOperatorNamespace(ctx, opts.ConfigFlags)
 
@@ -110,45 +115,26 @@ func GetSettings(ctx context.Context, opts GetSettingsOptions) ([]SettingValue, 
 		return nil, fmt.Errorf("failed to get ForkliftController spec: %w", err)
 	}
 
-	// Determine which settings map to use
-	settingsMap := SupportedSettings
-	if opts.AllSettings {
-		settingsMap = GetAllSettings()
-	}
-
 	// Build the result
 	var result []SettingValue
 
 	// If a specific setting is requested, only return that one
 	if opts.SettingName != "" {
-		// For specific setting lookups, check all settings (not just the filtered set)
-		allSettings := GetAllSettings()
-		def, ok := allSettings[opts.SettingName]
+		def, ok := catalog.Get(opts.SettingName)
 		if !ok {
 			return nil, fmt.Errorf("unknown setting: %s\nUse 'kubectl mtv settings --all' to see all available settings", opts.SettingName)
 		}
 		sv := extractSettingValue(spec, def)
+		sv.Name = opts.SettingName
 		return []SettingValue{sv}, nil
 	}
 
-	// Return all settings in category order with deterministic ordering within each category
-	for _, category := range CategoryOrder {
-		// Collect names for this category
-		var categoryNames []string
-		for name, def := range settingsMap {
-			if def.Category == category {
-				categoryNames = append(categoryNames, name)
-			}
-		}
-		// Sort names within category for deterministic ordering
-		sort.Strings(categoryNames)
-		// Iterate sorted names and build result
-		for _, name := range categoryNames {
-			def := settingsMap[name]
-			sv := extractSettingValue(spec, def)
-			sv.Name = name
-			result = append(result, sv)
-		}
+	// Return settings in category order with deterministic ordering within each category
+	for _, name := range catalog.Names(opts.AllSettings) {
+		def, _ := catalog.Get(name)
+		sv := extractSettingValue(spec, def)
+		sv.Name = name
+		result = append(result, sv)
 	}
 
 	return result, nil
@@ -264,11 +250,15 @@ func SetSettings(ctx context.Context, opts SetSettingsOptions) error {
 		seen[name] = true
 	}
 
+	catalog, err := ResolveCatalog(ctx, opts.ConfigFlags)
+	if err != nil {
+		return err
+	}
+
 	// Validate all setting names and values upfront before making any changes
-	allSettings := GetAllSettings()
 	patchValues := make([]interface{}, len(opts.Names))
 	for i, name := range opts.Names {
-		def, ok := allSettings[name]
+		def, ok := catalog.Get(name)
 		if !ok {
 			return fmt.Errorf("unknown setting: %s\nUse 'kubectl mtv settings --all' to see available settings", name)
 		}
@@ -339,10 +329,13 @@ func SetSettings(ctx context.Context, opts SetSettingsOptions) error {
 
 // UnsetSetting removes a ForkliftController setting (reverts to default).
 func UnsetSetting(ctx context.Context, opts UnsetSettingOptions) error {
-	// Validate setting name against all known settings
-	allSettings := GetAllSettings()
-	_, ok := allSettings[opts.Name]
-	if !ok {
+	catalog, err := ResolveCatalog(ctx, opts.ConfigFlags)
+	if err != nil {
+		return err
+	}
+
+	// Validate setting name against the cluster schema
+	if _, ok := catalog.Get(opts.Name); !ok {
 		return fmt.Errorf("unknown setting: %s\nUse 'kubectl mtv settings --all' to see available settings", opts.Name)
 	}
 
