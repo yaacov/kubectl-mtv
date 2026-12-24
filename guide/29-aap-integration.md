@@ -236,7 +236,7 @@ kubectl mtv patch planvm --plan my-migration --vm web-server-01 \
 
 ## AAP Settings Reference
 
-All AAP-related ForkliftController settings:
+All AAP-related ForkliftController settings (hidden in the default view; use `--all`):
 
 | Setting | Type | Description |
 |---------|------|-------------|
@@ -249,8 +249,8 @@ All AAP-related ForkliftController settings:
 ### Viewing AAP Settings
 
 ```bash
-# View all settings (AAP settings appear under the 'aap' category)
-kubectl mtv settings
+# View all settings including hidden ones (AAP settings appear under the 'aap' category)
+kubectl mtv settings --all
 
 # Get a specific AAP setting
 kubectl mtv settings get --setting aap_url

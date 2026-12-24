@@ -82,6 +82,21 @@ var (
 		Resource: "conversions",
 	}
 
+	// CustomResourceDefinitionsGVR is used to discover the ForkliftController schema
+	CustomResourceDefinitionsGVR = schema.GroupVersionResource{
+		Group:    "apiextensions.k8s.io",
+		Version:  "v1",
+		Resource: "customresourcedefinitions",
+	}
+
+	// ClusterServiceVersionsGVR is used to detect the version of installed
+	// OLM operators (e.g. OpenShift Virtualization)
+	ClusterServiceVersionsGVR = schema.GroupVersionResource{
+		Group:    "operators.coreos.com",
+		Version:  "v1alpha1",
+		Resource: "clusterserviceversions",
+	}
+
 	// SecretGVR is used to access secrets in the cluster
 	SecretsGVR = schema.GroupVersionResource{
 		Group:    "",

@@ -4,8 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"sort"
-	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -31,20 +29,16 @@ func NewSettingsCmd(kubeConfigFlags *genericclioptions.ConfigFlags, globalConfig
 		Short: "View and manage ForkliftController settings",
 		Long: `View and manage ForkliftController configuration settings.
 
-This command provides access to a curated subset of ForkliftController settings
-that users commonly need to configure, including:
+The available settings are discovered from the ForkliftController CRD installed
+on the cluster, so this command always matches the operator version in use.
 
-  - VDDK image for vSphere migrations
-  - Feature flags (warm migration, copy offload, live migration)
-  - Performance tuning (max concurrent VMs, precopy interval)
-  - Container resource settings (virt-v2v, populator)
-  - Debugging options (log level)
+By default only the operator's feature flags are shown; use --all to see
+every setting present in the installed CRD.
 
-Use --all to see all available ForkliftController settings, including advanced
-options for controller, inventory, API, validation, and other components.
+Requires cluster access; if the schema cannot be discovered an error is shown.
 
 Examples:
-  # View common settings
+  # View the feature flags
   kubectl mtv settings
 
   # View ALL settings (including advanced)
@@ -90,7 +84,7 @@ Examples:
 	}
 
 	// Add --all flag
-	cmd.Flags().BoolVar(&allSettings, "all", false, "Show all ForkliftController settings (not just common ones)")
+	cmd.Flags().BoolVar(&allSettings, "all", false, "Show every setting in the installed CRD, including hidden ones (not just the feature flags)")
 
 	// Add subcommands
 	cmd.AddCommand(newGetCmd(kubeConfigFlags, globalConfig))
@@ -114,11 +108,10 @@ func newGetCmd(kubeConfigFlags *genericclioptions.ConfigFlags, globalConfig Glob
 If no setting name is provided, all settings are displayed.
 If a setting name is provided, only that setting's value is shown.
 
-Use --all to see all available ForkliftController settings, including advanced
-options for controller, inventory, API, validation, and other components.
+Use --all to see every setting present in the installed CRD, including the hidden ones.
 
 Examples:
-  # Get common settings
+  # Get the feature flags
   kubectl mtv settings get
 
   # Get ALL settings (including advanced)
@@ -169,23 +162,13 @@ Examples:
 	cmd.Flags().StringVar(&settingName, "setting", "", "Setting name to get (if not provided, shows all settings)")
 
 	// Add --all flag
-	cmd.Flags().BoolVar(&allSettings, "all", false, "Show all ForkliftController settings (not just common ones)")
+	cmd.Flags().BoolVar(&allSettings, "all", false, "Show every setting in the installed CRD, including hidden ones (not just the feature flags)")
 
-	_ = cmd.RegisterFlagCompletionFunc("setting", getSettingCompletion)
+	_ = cmd.RegisterFlagCompletionFunc("setting", func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+		return settingNameCompletions(kubeConfigFlags, toComplete)
+	})
 
 	return cmd
-}
-
-// getSettingCompletion provides completion for the --setting flag in 'settings get'.
-func getSettingCompletion(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
-	var completions []string
-	for name := range settings.SupportedSettings {
-		if strings.HasPrefix(name, toComplete) {
-			completions = append(completions, name)
-		}
-	}
-	sort.Strings(completions)
-	return completions, cobra.ShellCompDirectiveNoFileComp
 }
 
 // formatOutput formats the settings output.

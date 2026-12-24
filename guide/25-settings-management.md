@@ -27,18 +27,28 @@ Settings are organized into categories:
 | mcp-server | MCP server integration settings (Lightspeed) |
 | aap | Ansible Automation Platform connection and authentication |
 
-By default, only the curated **supported settings** are shown. Use `--all` to include the full set of **extended settings** (controller, inventory, API, UI plugin, validation, CLI download, OVA proxy, ConfigMaps, and advanced settings).
+Settings are discovered from the **installed ForkliftController CRD** at runtime, so the available fields, types, and defaults always match the operator version in use on the connected cluster — there is no built-in snapshot to go stale. Unknown or newly added fields show up automatically under the `unclassified` category.
+
+Two views are available:
+
+- **Default view** (`kubectl mtv settings`): the operator's **feature flags** (the `feature` category) — 23 settings today: `controller_ovirt_warm_migration`, `controller_retain_populator_pods`, `controller_retain_precopy_importer_pods`, `controller_static_udn_ip_addresses`, `controller_vsphere_incremental_backup`, `feature_auth_required`, `feature_cli_download`, `feature_copy_appliance`, `feature_copy_offload`, `feature_mcp_server`, `feature_ocp_live_migration`, `feature_ova_appliance_management`, `feature_split_virt_customize`, `feature_ui_plugin`, `feature_use_conversion_cr`, `feature_validation`, `feature_vmware_system_serial_number`, `feature_volume_populator`, `feature_vsphere_vmware_driver_removal`, `feature_windows_registry_network_config`, `feature_windows_wait_for_reboot`, `feature_xfs_repair_ignore`, `wait_for_final_snapshot_consolidation`.
+- **All view** (`kubectl mtv settings --all`): every setting present in the installed CRD, including hidden ones (AAP, container images, resource limits, and more).
+
+> **Note:** Setting *values* and *defaults* in this chapter are illustrative. Run `kubectl mtv settings --output json` (or `--all`) to see the exact values and defaults for the installed operator version.
 
 ## Subcommands
 
 ### View Settings
 
 ```bash
-# View all supported settings (default)
+# View the feature flags
 kubectl mtv settings
 
 # Equivalent explicit form
 kubectl mtv settings get
+
+# View every setting in the installed CRD, including hidden ones
+kubectl mtv settings --all
 ```
 
 ### Get a Specific Setting
@@ -64,27 +74,32 @@ kubectl mtv settings unset --setting controller_max_vm_inflight
 | **Flag** | **Short** | **Default** | **Description** |
 |----------|-----------|-------------|-----------------|
 | `--output` | `-o` | `table` | Output format: `table`, `json`, `yaml`, `markdown` |
-| `--all` | | `false` | Include all settings (supported + extended) |
+| `--all` | | `false` | Show every setting in the installed CRD, including hidden ones (not just the feature flags) |
 
 ## Commonly Used Settings
+
+> Most settings below require `--all` — the default view shows only the feature flags (the `feature` category): `controller_ovirt_warm_migration`, `controller_retain_populator_pods`, `controller_retain_precopy_importer_pods`, `controller_static_udn_ip_addresses`, `controller_vsphere_incremental_backup`, `feature_auth_required`, `feature_cli_download`, `feature_copy_appliance`, `feature_copy_offload`, `feature_mcp_server`, `feature_ocp_live_migration`, `feature_ova_appliance_management`, `feature_split_virt_customize`, `feature_ui_plugin`, `feature_use_conversion_cr`, `feature_validation`, `feature_vmware_system_serial_number`, `feature_volume_populator`, `feature_vsphere_vmware_driver_removal`, `feature_windows_registry_network_config`, `feature_windows_wait_for_reboot`, `feature_xfs_repair_ignore`, `wait_for_final_snapshot_consolidation``.
 
 ### Feature Flags
 
 | **Setting** | **Type** | **Default** | **Description** |
 |-------------|----------|-------------|-----------------|
-| `controller_vsphere_incremental_backup` | bool | true | Enable CBT-based warm migration for vSphere |
-| `controller_ovirt_warm_migration` | bool | true | Enable warm migration from oVirt |
-| `feature_copy_offload` | bool | true | Enable storage array offload (XCOPY) |
-| `feature_ocp_live_migration` | bool | false | Enable cross-cluster OpenShift live migration |
-| `feature_ova_appliance_management` | bool | false | Enable appliance management for OVF-based providers |
-| `feature_vsphere_vmware_driver_removal` | bool | false | Enable VMware driver removal during vSphere migrations |
-| `controller_static_udn_ip_addresses` | bool | true | Assign static IPs to the default pod network interface in UDN-enabled namespaces (OCP 4.20+) |
-| `feature_windows_registry_network_config` | bool | false | Enable Windows registry-based network configuration |
-| `feature_windows_wait_for_reboot` | bool | false | Wait for Windows VM reboot after migration |
-| `feature_mcp_server` | bool | false | Enable MCP server feature in the operator |
-| `feature_copy_appliance` | bool | false | Enable copy-appliance based disk transfer for vSphere (alternative to VDDK/NBD) |
+| `feature_copy_offload` | bool | true | Enable storage array offload (XCOPY) — default view |
+| `feature_ocp_live_migration` | bool | true | Enable cross-cluster OpenShift live migration — default view |
+| `feature_ova_appliance_management` | bool | true | Enable appliance management for OVF-based providers — default view |
+| `feature_windows_registry_network_config` | bool | false | Enable Windows registry-based network configuration — default view |
+| `feature_windows_wait_for_reboot` | bool | true | Wait for Windows VM reboot after migration — default view |
+| `feature_mcp_server` | bool | false | Enable MCP server feature in the operator — default view |
+| `feature_copy_appliance` | bool | false | Enable copy-appliance based disk transfer for vSphere (alternative to VDDK/NBD) — default view |
+| `feature_vmware_system_serial_number` | bool | true | Use VMware system serial number for migrated VMs — default view |
+| `controller_vsphere_incremental_backup` | bool | true | Enable CBT-based warm migration for vSphere — default view |
+| `controller_ovirt_warm_migration` | bool | true | Enable warm migration from oVirt — default view |
+| `feature_vsphere_vmware_driver_removal` | bool | false | Enable VMware driver removal during vSphere migrations — default view |
+| `controller_static_udn_ip_addresses` | bool | true | Assign static IPs to the default pod network interface in UDN-enabled namespaces (OCP 4.20+) — default view |
 
 ### Performance Tuning
+
+These settings are hidden in the default view; use `--all` to see them.
 
 | **Setting** | **Type** | **Default** | **Description** |
 |-------------|----------|-------------|-----------------|
@@ -97,12 +112,16 @@ kubectl mtv settings unset --setting controller_max_vm_inflight
 
 ### Container Images
 
+These settings are hidden in the default view; use `--all` to see them.
+
 | **Setting** | **Type** | **Default** | **Description** |
 |-------------|----------|-------------|-----------------|
 | `vddk_image` | string | (empty) | VDDK container image for vSphere migrations |
 | `virt_v2v_image_fqin` | string | (empty) | Custom virt-v2v container image |
 
 ### Container Resources (virt-v2v)
+
+Hidden in the default view; use `--all`.
 
 | **Setting** | **Type** | **Default** | **Description** |
 |-------------|----------|-------------|-----------------|
@@ -113,6 +132,8 @@ kubectl mtv settings unset --setting controller_max_vm_inflight
 
 ### Debugging
 
+Hidden in the default view; use `--all`.
+
 | **Setting** | **Type** | **Default** | **Description** |
 |-------------|----------|-------------|-----------------|
 | `controller_log_level` | int | 3 | Controller log verbosity (0-9) |
@@ -121,11 +142,13 @@ kubectl mtv settings unset --setting controller_max_vm_inflight
 
 | **Setting** | **Type** | **Default** | **Description** |
 |-------------|----------|-------------|-----------------|
-| `feature_mcp_server` | bool | false | Enable MCP server feature in the operator |
-| `mcp_server_lightspeed_integration` | bool | false | Enable Lightspeed integration for MCP server |
-| `mcp_server_lightspeed_set_mcp_gate` | bool | false | Set MCP gate for Lightspeed |
+| `feature_mcp_server` | bool | false | Enable MCP server feature in the operator — default view |
+| `mcp_server_lightspeed_integration` | bool | true | Enable Lightspeed integration for MCP server — `--all` |
+| `mcp_server_lightspeed_set_mcp_gate` | bool | false | Set MCP gate for Lightspeed — `--all` |
 
 ### AAP (Ansible Automation Platform)
+
+Hidden in the default view; use `--all`.
 
 | **Setting** | **Type** | **Default** | **Description** |
 |-------------|----------|-------------|-----------------|
@@ -137,22 +160,9 @@ kubectl mtv settings unset --setting controller_max_vm_inflight
 
 See [Chapter 29: AAP Integration](29-aap-integration.md) for full AAP setup and usage documentation.
 
-### Extended Feature Flags
+### Additional Settings (`--all`)
 
-The following feature flags are only visible with `--all`:
-
-| **Setting** | **Type** | **Default** | **Description** |
-|-------------|----------|-------------|-----------------|
-| `feature_vmware_system_serial_number` | bool | true | Use VMware system serial number for migrated VMs |
-
-```bash
-# View extended feature flags
-kubectl mtv settings --all | grep feature_vmware
-```
-
-### Additional Extended Settings
-
-The following settings are available via `--all` (and via `settings set` / `settings unset`):
+The following settings are hidden in the default view and available via `--all` (and via `settings set` / `settings unset`):
 
 | **Setting** | **Type** | **Default** | **Description** |
 |-------------|----------|-------------|-----------------|
@@ -189,9 +199,9 @@ kubectl mtv settings set --setting controller_cors_allowed_origins \
 kubectl mtv settings set --setting controller_hyperv_warm_copy_scratch_factor --value 0.5
 ```
 
-### Copy Appliance Settings (Extended)
+### Copy Appliance Settings (`--all`)
 
-When `feature_copy_appliance` is enabled, additional settings are available via `--all`:
+When `feature_copy_appliance` is enabled, additional settings are available via `--all`. Note that `feature_copy_appliance` itself is visible in the default view:
 
 | **Setting** | **Type** | **Default** | **Description** |
 |-------------|----------|-------------|-----------------|
@@ -210,25 +220,25 @@ kubectl mtv settings set --setting copy_appliance_template_cpu --value 4
 kubectl mtv settings set --setting copy_appliance_template_memory_mib --value 8192
 ```
 
-## Supported vs Extended Settings
+## Default View vs `--all`
 
-The `settings` command distinguishes between two tiers:
+The `settings` command has two views:
 
-- **Supported settings** (default): A curated subset of commonly configured settings. These are shown by `kubectl mtv settings` and `kubectl mtv settings get`.
-- **Extended settings** (`--all`): The full set of all known ForkliftController spec fields, including controller, inventory, API, UI plugin, validation, CLI download, and OVA proxy container resources, ConfigMap names, and advanced options.
+- **Default** (`kubectl mtv settings` / `kubectl mtv settings get`): the operator's feature flags (the `feature` category). Everything else is hidden and only shown with `--all`.
+- **All** (`--all`): every setting present in the installed ForkliftController CRD, including hidden ones — controller, inventory, API, UI plugin, validation, CLI download, OVA proxy container resources, ConfigMap names, and advanced options.
 
 ```bash
-# Show only supported settings
+# Show the feature flags
 kubectl mtv settings
 
-# Show all settings including extended ones
+# Show all settings present in the installed CRD, including hidden ones
 kubectl mtv settings --all
 
-# Get a specific extended setting
+# Get a specific setting
 kubectl mtv settings get --setting inventory_container_limits_memory --all
 ```
 
-Both `settings set` and `settings unset` work with any valid setting name (supported or extended).
+`settings set` and `settings unset` work with any setting name present in the installed CRD. Setting names that do not exist in the installed CRD are rejected (`unknown setting: ...`), and values are validated against the CRD schema type before patching.
 
 ## Example Workflows
 

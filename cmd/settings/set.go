@@ -3,8 +3,6 @@ package settings
 import (
 	"context"
 	"fmt"
-	"sort"
-	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -23,8 +21,9 @@ func NewSetCmd(kubeConfigFlags *genericclioptions.ConfigFlags, globalConfig Glob
 		Short: "Set one or more ForkliftController setting values",
 		Long: `Set one or more ForkliftController setting values.
 
-The setting name must be one of the supported settings. Use 'kubectl mtv settings'
-to see all available settings and their current values.
+The setting name must exist in the installed ForkliftController CRD (use
+'kubectl mtv settings --all' to see all available settings). Values are
+validated against the CRD schema type.
 
 Multiple --setting/--value pairs can be specified to update several settings in a
 single Kubernetes patch operation, avoiding multiple reconciliation cycles.
@@ -87,34 +86,30 @@ Examples:
 	_ = cmd.MarkFlagRequired("setting")
 	_ = cmd.MarkFlagRequired("value")
 
-	_ = cmd.RegisterFlagCompletionFunc("setting", setSettingCompletion)
-	_ = cmd.RegisterFlagCompletionFunc("value", setValueCompletion)
+	_ = cmd.RegisterFlagCompletionFunc("setting", func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+		return settingNameCompletions(kubeConfigFlags, toComplete)
+	})
+	_ = cmd.RegisterFlagCompletionFunc("value", func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+		return setValueCompletion(cmd, kubeConfigFlags, toComplete)
+	})
 
 	return cmd
 }
 
-// setSettingCompletion provides completion for the --setting flag.
-func setSettingCompletion(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
-	var completions []string
-	for name := range settings.SupportedSettings {
-		if strings.HasPrefix(name, toComplete) {
-			completions = append(completions, name)
-		}
-	}
-	sort.Strings(completions)
-	return completions, cobra.ShellCompDirectiveNoFileComp
-}
-
 // setValueCompletion provides completion for the --value flag based on the --setting flag.
-func setValueCompletion(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+func setValueCompletion(cmd *cobra.Command, kubeConfigFlags *genericclioptions.ConfigFlags, toComplete string) ([]string, cobra.ShellCompDirective) {
 	settingNameList, _ := cmd.Flags().GetStringArray("setting")
 	if len(settingNameList) == 0 {
 		return nil, cobra.ShellCompDirectiveNoFileComp
 	}
 	// Use the last --setting value for context-sensitive completion
 	lastSettingName := settingNameList[len(settingNameList)-1]
-	def := settings.GetSettingDefinition(lastSettingName)
-	if def == nil {
+	catalog := resolveCatalogForCompletion(cmd.Context(), kubeConfigFlags)
+	if catalog == nil {
+		return nil, cobra.ShellCompDirectiveNoFileComp
+	}
+	def, ok := catalog.Get(lastSettingName)
+	if !ok {
 		return nil, cobra.ShellCompDirectiveNoFileComp
 	}
 

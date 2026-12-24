@@ -35,10 +35,6 @@ CONTAINER_ENGINE ?= $(shell command -v docker 2>/dev/null || command -v podman 2
 # podman does not support (or need) this flag.
 PROVENANCE_FLAG := $(if $(findstring docker,$(CONTAINER_ENGINE)),--provenance=false,)
 
-# Path to forklift repository for verify-defaults target
-# Override with: make verify-defaults FORKLIFT_PATH=/path/to/forklift
-FORKLIFT_PATH ?= ../../kubev2v/forklift
-
 all: kubectl-mtv
 
 ## help: Show this help message
@@ -172,7 +168,7 @@ clean:
 ## test: Run unit tests with coverage
 .PHONY: test
 test:
-	go test -v -coverprofile=coverage.out ./pkg/... ./cmd/...
+	KUBECONFIG=/dev/null go test -v -coverprofile=coverage.out ./pkg/... ./cmd/...
 	go tool cover -func=coverage.out
 	@rm coverage.out
 
@@ -187,19 +183,10 @@ dump-mcp-tools: kubectl-mtv
 	@echo "Dumping MCP tools/list response (stdio mode)..."
 	@python3 scripts/dump-mcp-tools.py --stdio ./kubectl-mtv mcp-server
 
-## generate-settings: Generate settings definitions from ForkliftControllerSpec
-.PHONY: generate-settings
-generate-settings:
-	@echo "Generating settings from $(FORKLIFT_PATH)..."
-	@go run ./cmd/gen-settings/main.go \
-		-input $(FORKLIFT_PATH)/pkg/apis/forklift/v1beta1/forkliftcontroller.go \
-		-output pkg/cmd/settings/types_generated.go
-
-## verify-defaults: Verify generated settings compile and tests pass
-.PHONY: verify-defaults
-verify-defaults: generate-settings
-	@echo "Verifying settings..."
-	@go test ./pkg/cmd/settings/ -run TestSupportedSettingNames_AllExistInAllSettings -v
+## check-settings-schema: Verify settings category pins against the forklift spec (offline)
+.PHONY: check-settings-schema
+check-settings-schema:
+	@scripts/check-settings-schema.sh
 
 ## test-e2e-mcp: Run MCP e2e tests against the latest local build
 .PHONY: test-e2e-mcp

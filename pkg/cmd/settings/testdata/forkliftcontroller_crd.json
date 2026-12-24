@@ -1,0 +1,1210 @@
+{
+    "apiVersion": "apiextensions.k8s.io/v1",
+    "kind": "CustomResourceDefinition",
+    "metadata": {
+        "annotations": {
+            "controller-gen.kubebuilder.io/version": "v0.17.3",
+            "operatorframework.io/installed-alongside-944c1d8500c2594b": "konveyor-forklift/forklift-operator.v99.0.0"
+        },
+        "creationTimestamp": "2026-12-24T09:23:42Z",
+        "generation": 1,
+        "labels": {
+            "olm.managed": "true",
+            "operators.coreos.com/forklift-operator.konveyor-forklift": ""
+        },
+        "name": "forkliftcontrollers.forklift.konveyor.io",
+        "resourceVersion": "3131540",
+        "uid": "86411802-ad38-4126-91f0-fb5cc8eec08a"
+    },
+    "spec": {
+        "conversion": {
+            "strategy": "None"
+        },
+        "group": "forklift.konveyor.io",
+        "names": {
+            "kind": "ForkliftController",
+            "listKind": "ForkliftControllerList",
+            "plural": "forkliftcontrollers",
+            "singular": "forkliftcontroller"
+        },
+        "scope": "Namespaced",
+        "versions": [
+            {
+                "name": "v1beta1",
+                "schema": {
+                    "openAPIV3Schema": {
+                        "description": "ForkliftController is the Schema for the forkliftcontrollers API.",
+                        "properties": {
+                            "apiVersion": {
+                                "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+                                "type": "string"
+                            },
+                            "kind": {
+                                "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+                                "type": "string"
+                            },
+                            "metadata": {
+                                "type": "object"
+                            },
+                            "spec": {
+                                "description": "ForkliftControllerSpec defines the desired state of ForkliftController.",
+                                "properties": {
+                                    "aap_ca_secret_name": {
+                                        "description": "Name of the Secret containing a custom CA certificate (data key: ca.crt) for AAP TLS verification.",
+                                        "type": "string"
+                                    },
+                                    "aap_insecure_skip_verify": {
+                                        "default": "false",
+                                        "description": "Skip TLS certificate verification when connecting to AAP.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "aap_timeout": {
+                                        "description": "Default timeout in seconds for AAP HTTP calls and job polling.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "aap_token_secret_name": {
+                                        "description": "Name of the Secret containing the AAP API Bearer token (data key: token).",
+                                        "type": "string"
+                                    },
+                                    "aap_url": {
+                                        "description": "Ansible Automation Platform base URL.\nRequired for centralized AAP connection together with aap_token_secret_name.",
+                                        "type": "string"
+                                    },
+                                    "api_container_limits_cpu": {
+                                        "default": "1000m",
+                                        "description": "API service CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "api_container_limits_memory": {
+                                        "default": "1Gi",
+                                        "description": "API service memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "api_container_requests_cpu": {
+                                        "default": "100m",
+                                        "description": "API service CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "api_container_requests_memory": {
+                                        "default": "150Mi",
+                                        "description": "API service memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "api_image_fqin": {
+                                        "description": "API service image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "cli_download_container_limits_cpu": {
+                                        "default": "1000m",
+                                        "description": "CLI download service CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "cli_download_container_limits_memory": {
+                                        "default": "1Gi",
+                                        "description": "CLI download service memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "cli_download_container_requests_cpu": {
+                                        "default": "100m",
+                                        "description": "CLI download service CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "cli_download_container_requests_memory": {
+                                        "default": "512Mi",
+                                        "description": "CLI download service memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "cli_download_image_fqin": {
+                                        "description": "CLI download service image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "controller_block_overhead": {
+                                        "default": 0,
+                                        "description": "Block overhead in bytes.",
+                                        "format": "int32",
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    },
+                                    "controller_blocker_grace_period_minutes": {
+                                        "default": 5,
+                                        "description": "How long Critical/Error blocker conditions must persist before failing an active migration, in minutes.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_cleanup_retries": {
+                                        "default": 10,
+                                        "description": "Cleanup retry count.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_container_limits_cpu": {
+                                        "default": "2",
+                                        "description": "Controller CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "controller_container_limits_memory": {
+                                        "default": "800Mi",
+                                        "description": "Controller memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "controller_container_requests_cpu": {
+                                        "default": "100m",
+                                        "description": "Controller CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "controller_container_requests_memory": {
+                                        "default": "350Mi",
+                                        "description": "Controller memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "controller_conversion_pod_pending_timeout": {
+                                        "description": "How long (in minutes) a conversion pod may stay in Pending before the\ncontroller fails it. 0 disables the timeout. Defaults to 5 when unset.",
+                                        "format": "int32",
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    },
+                                    "controller_cors_allowed_origins": {
+                                        "description": "CORS allowed origins for the inventory/provider web API.\nRendered into CORS_ALLOWED_ORIGINS as a space-separated list.",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "type": "array"
+                                    },
+                                    "controller_filesystem_overhead": {
+                                        "default": 10,
+                                        "description": "Filesystem overhead percentage.",
+                                        "format": "int32",
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    },
+                                    "controller_hook_retry": {
+                                        "description": "Hook job failure/retry limit. Defaults to 3 when unset.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_host_lease_duration_seconds": {
+                                        "default": 10,
+                                        "description": "Host lease duration in seconds.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_host_lease_namespace": {
+                                        "default": "openshift-mtv",
+                                        "description": "Namespace for host lease objects.",
+                                        "type": "string"
+                                    },
+                                    "controller_hyperv_refresh_interval": {
+                                        "default": "10s",
+                                        "description": "HyperV inventory refresh interval as a Go duration.",
+                                        "pattern": "^[0-9]+(s|m|h)$",
+                                        "type": "string"
+                                    },
+                                    "controller_hyperv_validation_timeout": {
+                                        "default": "30s",
+                                        "description": "Timeout for HyperV SMB disk validation HTTP calls as a Go duration.",
+                                        "pattern": "^[0-9]+(s|m|h)$",
+                                        "type": "string"
+                                    },
+                                    "controller_hyperv_warm_copy_scratch_factor": {
+                                        "description": "HyperV warm-copy delta staging ephemeral-storage request as a fraction of\nthe largest PVC capacity. Defaults to 0.3 when unset. Must be \u003e 0.",
+                                        "exclusiveMinimum": true,
+                                        "minimum": 0,
+                                        "type": "number"
+                                    },
+                                    "controller_image_fqin": {
+                                        "description": "Controller pod image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "controller_importer_retry": {
+                                        "description": "Importer pod retry limit. Defaults to 3 when unset.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_log_level": {
+                                        "default": 3,
+                                        "description": "Log verbosity level.",
+                                        "format": "int32",
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    },
+                                    "controller_max_concurrent_reconciles": {
+                                        "default": 10,
+                                        "description": "Max concurrent reconciles.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_max_parent_backing_retries": {
+                                        "default": 10,
+                                        "description": "Max retries when getting parent disks.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_max_populator_inflight": {
+                                        "default": 20,
+                                        "description": "Max concurrent populator pods per ESXi host.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_max_vm_inflight": {
+                                        "default": 20,
+                                        "description": "Max concurrent VM migrations.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_migration_service_account": {
+                                        "description": "Global default ServiceAccount for migration pods in the target namespace.\nOverridden by Plan-level serviceAccount.",
+                                        "type": "string"
+                                    },
+                                    "controller_multus_network_name_always_qualified": {
+                                        "default": "false",
+                                        "description": "Always use qualified namespace/nad-name format for Multus networks.\nWhen false, uses unqualified nad-name when NAD is in same namespace as target VM.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "controller_netapp_shift_disk_perms_init_limits_cpu": {
+                                        "description": "NetApp Shift disk-permission init container CPU limit. Defaults to 200m when unset.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "controller_netapp_shift_disk_perms_init_limits_memory": {
+                                        "description": "NetApp Shift disk-permission init container memory limit. Defaults to 64Mi when unset.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "controller_netapp_shift_disk_perms_init_requests_cpu": {
+                                        "description": "NetApp Shift disk-permission init container CPU request. Defaults to 10m when unset.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "controller_netapp_shift_disk_perms_init_requests_memory": {
+                                        "description": "NetApp Shift disk-permission init container memory request. Defaults to 32Mi when unset.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "controller_nutanix_http_max_inflight_central": {
+                                        "default": 2,
+                                        "description": "Max concurrent Nutanix HTTP populator downloads per Prism Central provider.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_nutanix_http_max_inflight_element": {
+                                        "default": 10,
+                                        "description": "Max concurrent Nutanix HTTP populator downloads per Prism Element provider.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_ocp_pvc_name_template": {
+                                        "description": "Global default Go template for generating PVC names during OpenShift (OCP) migrations.\nUsed when the Plan-level pvcNameTemplate is empty. When this field is also empty,\nthe controller falls back to \"\\{\\{.SourcePVCName\\}\\}\" (preserves the source PVC name).\nDoes not apply to non-OCP providers (see controller_pvc_name_template).\n\nIMPORTANT: Curly braces must be escaped with a backslash (\\{ and \\}) to avoid\nconflicts with the operator's Ansible/Jinja2 templating engine.\nThe controller unescapes them before parsing the Go template.\n\nExample: \"\\{\\{.SourcePVCNamespace\\}\\}-\\{\\{.SourcePVCName\\}\\}\"",
+                                        "pattern": "^([^{}\\\\]|\\\\.)*$",
+                                        "type": "string"
+                                    },
+                                    "controller_ovirt_warm_migration": {
+                                        "default": "true",
+                                        "description": "Enable oVirt warm migration.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "controller_policy_agent_worker_limit": {
+                                        "description": "Policy agent worker limit. Defaults to 10 when unset.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_precopy_interval": {
+                                        "default": 60,
+                                        "description": "Precopy interval in minutes.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_provider_pending_timeout_seconds": {
+                                        "description": "Provider validation pending timeout in seconds. Defaults to 120 when unset.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_pvc_name_template": {
+                                        "description": "Global default Go template for generating PVC names during non-OCP migrations.\nUsed when the Plan-level pvcNameTemplate is empty. When this field is also empty,\nthe controller falls back to the hardcoded default:\n\"\\{\\{trunc 15 .PlanName\\}\\}-\\{\\{trunc 15 .TargetVmName\\}\\}-disk-\\{\\{.DiskIndex\\}\\}\".\nDoes not apply to OpenShift sources (see controller_ocp_pvc_name_template).\n\nIMPORTANT: Curly braces must be escaped with a backslash (\\{ and \\}) to avoid\nconflicts with the operator's Ansible/Jinja2 templating engine.\nThe controller unescapes them before parsing the Go template.\n\nExample: \"\\{\\{trunc 10 .PlanName\\}\\}-\\{\\{.TargetVmName\\}\\}-\\{\\{.DiskIndex\\}\\}\"",
+                                        "pattern": "^([^{}\\\\]|\\\\.)*$",
+                                        "type": "string"
+                                    },
+                                    "controller_retain_populator_pods": {
+                                        "default": "false",
+                                        "description": "Retain populator pods after migration for debugging.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "controller_retain_precopy_importer_pods": {
+                                        "default": "false",
+                                        "description": "Retain precopy pods.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "controller_snapshot_removal_check_retries": {
+                                        "default": 20,
+                                        "description": "Snapshot removal retries.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_snapshot_removal_timeout_minuts": {
+                                        "default": 120,
+                                        "description": "Snapshot removal timeout in minutes.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_snapshot_status_check_rate_seconds": {
+                                        "default": 10,
+                                        "description": "Snapshot status check rate in seconds.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_stale_conversion_timeout": {
+                                        "description": "How long (in seconds) to wait for a stale conversion pod/CR to finish\nterminating before force-deleting it. Defaults to 180 when unset.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_static_udn_ip_addresses": {
+                                        "default": "true",
+                                        "description": "Enable static UDN IP addresses feature.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "controller_tls_connection_timeout_sec": {
+                                        "default": 5,
+                                        "description": "TLS connection timeout seconds.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_transfer_network": {
+                                        "description": "Optional NAD name for controller pod transfer network (format: 'namespace/network-name').",
+                                        "type": "string"
+                                    },
+                                    "controller_vddk_job_active_deadline_sec": {
+                                        "default": 300,
+                                        "description": "VDDK job timeout in seconds.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_vsphere_incremental_backup": {
+                                        "default": "true",
+                                        "description": "Use vSphere incremental backup.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "controller_vsphere_tag_fetch_concurrency": {
+                                        "description": "vSphere tag fetch concurrency. Defaults to 10 when unset.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "controller_windows_reboot_timeout": {
+                                        "default": 1800,
+                                        "description": "Timeout in seconds for the wait-for-reboot step.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "copy_appliance_ssh_user": {
+                                        "default": "root",
+                                        "description": "SSH user the controller logs in to copy appliances as. Defaults to root.",
+                                        "type": "string"
+                                    },
+                                    "copy_appliance_template_base_disk_container_image_fqin": {
+                                        "description": "Fully-qualified base containerdisk image for copy appliance templates\n(e.g. \"registry.redhat.io/rhel9/rhel-guest-image:latest\").",
+                                        "type": "string"
+                                    },
+                                    "copy_appliance_template_builder_image_fqin": {
+                                        "description": "Copy appliance template builder image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "copy_appliance_template_cpu": {
+                                        "default": "2",
+                                        "description": "Default OVF CPU count for copy appliance templates.",
+                                        "type": "string"
+                                    },
+                                    "copy_appliance_template_memory_mib": {
+                                        "default": "4096",
+                                        "description": "Default OVF memory in MiB for copy appliance templates.",
+                                        "type": "string"
+                                    },
+                                    "deep_inspection_container_limits_cpu": {
+                                        "default": "2000m",
+                                        "description": "Deep inspection CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "deep_inspection_container_limits_memory": {
+                                        "default": "4Gi",
+                                        "description": "Deep inspection memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "deep_inspection_container_requests_cpu": {
+                                        "default": "100m",
+                                        "description": "Deep inspection CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "deep_inspection_container_requests_memory": {
+                                        "default": "512Mi",
+                                        "description": "Deep inspection memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "deep_inspection_image_fqin": {
+                                        "description": "Deep inspection image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "deep_inspection_image_xfs_fqin": {
+                                        "description": "Deep inspection XFS image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "feature_auth_required": {
+                                        "default": "true",
+                                        "description": "Require authentication.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_cli_download": {
+                                        "default": "true",
+                                        "description": "Enable CLI download service.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_copy_appliance": {
+                                        "default": "false",
+                                        "description": "Provision copy appliance templates for vSphere providers.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_copy_offload": {
+                                        "default": "true",
+                                        "description": "Enable copy offload plugins.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_mcp_server": {
+                                        "default": "false",
+                                        "description": "Enable MCP server deployment (requires OpenShift with Lightspeed).",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_ocp_live_migration": {
+                                        "default": "true",
+                                        "description": "Enable OCP live migration.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_ova_appliance_management": {
+                                        "default": "true",
+                                        "description": "Enable OVF-based appliance management endpoints (OVA, HyperV).",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_split_virt_customize": {
+                                        "default": "true",
+                                        "description": "Run virt-v2v and virt-customize as separate commands.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_ui_plugin": {
+                                        "default": "true",
+                                        "description": "Enable UI plugin.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_use_conversion_cr": {
+                                        "default": "true",
+                                        "description": "Delegate VM conversion to Conversion CRs instead of managing it directly.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_validation": {
+                                        "default": "true",
+                                        "description": "Enable validation service.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_vmware_system_serial_number": {
+                                        "default": "true",
+                                        "description": "Use VMware system serial numbers.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_volume_populator": {
+                                        "default": "true",
+                                        "description": "Enable volume populators.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_vsphere_vmware_driver_removal": {
+                                        "default": "false",
+                                        "description": "Run VMware driver removal scripts during Windows vSphere conversion.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_windows_registry_network_config": {
+                                        "default": "false",
+                                        "description": "Use registry-based network configuration scripts for Windows static IP setup.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_windows_wait_for_reboot": {
+                                        "default": "true",
+                                        "description": "Enable automatic wait-for-reboot step for Windows VM migrations.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "feature_xfs_repair_ignore": {
+                                        "default": "false",
+                                        "description": "Ignore xfs_repair exit status during conversion.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "hooks_container_limits_cpu": {
+                                        "default": "1000m",
+                                        "description": "Hooks CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "hooks_container_limits_memory": {
+                                        "default": "1Gi",
+                                        "description": "Hooks memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "hooks_container_requests_cpu": {
+                                        "default": "100m",
+                                        "description": "Hooks CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "hooks_container_requests_memory": {
+                                        "default": "150Mi",
+                                        "description": "Hooks memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "hyperv_container_limits_cpu": {
+                                        "default": "1000m",
+                                        "description": "HyperV CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "hyperv_container_limits_memory": {
+                                        "default": "1Gi",
+                                        "description": "HyperV memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "hyperv_container_requests_cpu": {
+                                        "default": "100m",
+                                        "description": "HyperV CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "hyperv_container_requests_memory": {
+                                        "default": "512Mi",
+                                        "description": "HyperV memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "hyperv_provider_server_fqin": {
+                                        "description": "HyperV provider server image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "image_pull_policy": {
+                                        "default": "Always",
+                                        "description": "Image pull policy.",
+                                        "enum": [
+                                            "Always",
+                                            "IfNotPresent",
+                                            "Never"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "inventory_container_limits_cpu": {
+                                        "default": "2",
+                                        "description": "Inventory CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "inventory_container_limits_memory": {
+                                        "default": "1Gi",
+                                        "description": "Inventory memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "inventory_container_requests_cpu": {
+                                        "default": "500m",
+                                        "description": "Inventory CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "inventory_container_requests_memory": {
+                                        "default": "500Mi",
+                                        "description": "Inventory memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "inventory_route_timeout": {
+                                        "default": "360s",
+                                        "description": "Inventory route timeout.",
+                                        "pattern": "^[0-9]+(s|m|h)$",
+                                        "type": "string"
+                                    },
+                                    "inventory_service_scheme": {
+                                        "description": "Scheme used to reach the inventory service (http or https).\nDefaults to https when unset.",
+                                        "enum": [
+                                            "http",
+                                            "https"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "k8s_cluster": {
+                                        "default": "false",
+                                        "description": "Whether running on Kubernetes (vs OpenShift).",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "mcp_server_container_limits_cpu": {
+                                        "default": "1000m",
+                                        "description": "MCP server CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "mcp_server_container_limits_memory": {
+                                        "default": "512Mi",
+                                        "description": "MCP server memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "mcp_server_container_requests_cpu": {
+                                        "default": "100m",
+                                        "description": "MCP server CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "mcp_server_container_requests_memory": {
+                                        "default": "256Mi",
+                                        "description": "MCP server memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "mcp_server_kube_insecure": {
+                                        "default": "true",
+                                        "description": "Skip TLS verification for in-cluster MCP calls.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "mcp_server_lightspeed_integration": {
+                                        "default": "true",
+                                        "description": "Register MCP server with OpenShift Lightspeed.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "mcp_server_lightspeed_set_mcp_gate": {
+                                        "default": "false",
+                                        "description": "Add MCPServer to OLSConfig featureGates when registering with Lightspeed.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "mcp_server_max_response_chars": {
+                                        "default": 0,
+                                        "description": "MCP server max response chars, 0 for unlimited.",
+                                        "format": "int32",
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    },
+                                    "mcp_server_output_format": {
+                                        "default": "markdown",
+                                        "description": "MCP server output format.",
+                                        "enum": [
+                                            "markdown",
+                                            "text",
+                                            "json"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "mcp_server_read_only": {
+                                        "default": "false",
+                                        "description": "Run MCP server in read-only mode.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "mcp_server_verbose": {
+                                        "default": 2,
+                                        "description": "MCP server verbosity level.",
+                                        "format": "int32",
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    },
+                                    "metric_interval": {
+                                        "default": "30s",
+                                        "description": "Metrics scrape interval.",
+                                        "pattern": "^[0-9]+(s|m|h)$",
+                                        "type": "string"
+                                    },
+                                    "must_gather_image_fqin": {
+                                        "description": "Must-gather debugging image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "naa_oui_map_configmap_name": {
+                                        "default": "forklift-naa-oui-map",
+                                        "description": "ConfigMap name for custom NAA OUI to storage vendor mappings.",
+                                        "type": "string"
+                                    },
+                                    "ova_container_limits_cpu": {
+                                        "default": "1000m",
+                                        "description": "OVA CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ova_container_limits_memory": {
+                                        "default": "1Gi",
+                                        "description": "OVA memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ova_container_requests_cpu": {
+                                        "default": "100m",
+                                        "description": "OVA CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ova_container_requests_memory": {
+                                        "default": "512Mi",
+                                        "description": "OVA memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ova_provider_server_fqin": {
+                                        "description": "OVA provider server image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "ova_proxy_container_limits_cpu": {
+                                        "default": "1000m",
+                                        "description": "OVA Proxy CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ova_proxy_container_limits_memory": {
+                                        "default": "1Gi",
+                                        "description": "OVA Proxy memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ova_proxy_container_requests_cpu": {
+                                        "default": "250m",
+                                        "description": "OVA Proxy CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ova_proxy_container_requests_memory": {
+                                        "default": "512Mi",
+                                        "description": "OVA Proxy memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ova_proxy_fqin": {
+                                        "description": "OVA inventory proxy image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "ova_proxy_route_timeout": {
+                                        "default": "360s",
+                                        "description": "OVA Proxy route timeout.",
+                                        "pattern": "^[0-9]+(s|m|h)$",
+                                        "type": "string"
+                                    },
+                                    "ovirt_osmap_configmap_name": {
+                                        "default": "forklift-ovirt-osmap",
+                                        "description": "ConfigMap name for oVirt OS mappings.",
+                                        "type": "string"
+                                    },
+                                    "populator_container_limits_cpu": {
+                                        "default": "1000m",
+                                        "description": "Volume Populator CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "populator_container_limits_memory": {
+                                        "default": "1Gi",
+                                        "description": "Volume Populator memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "populator_container_requests_cpu": {
+                                        "default": "100m",
+                                        "description": "Volume Populator CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "populator_container_requests_memory": {
+                                        "default": "512Mi",
+                                        "description": "Volume Populator memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "populator_controller_image_fqin": {
+                                        "description": "Volume populator controller image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "populator_nutanix_http_container_limits_memory": {
+                                        "default": "512Mi",
+                                        "description": "Nutanix HTTP Volume Populator memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "populator_nutanix_http_container_requests_memory": {
+                                        "default": "128Mi",
+                                        "description": "Nutanix HTTP Volume Populator memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "populator_nutanix_http_image_fqin": {
+                                        "description": "Nutanix HTTP populator image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "populator_nutanix_nfs_image_fqin": {
+                                        "description": "Nutanix NFS populator image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "populator_openstack_image_fqin": {
+                                        "description": "OpenStack populator image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "populator_ovirt_image_fqin": {
+                                        "description": "oVirt populator image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "populator_vsphere_copy_offload_image_fqin": {
+                                        "description": "vSphere xcopy populator image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "ui_plugin_container_limits_cpu": {
+                                        "default": "100m",
+                                        "description": "UI plugin CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ui_plugin_container_limits_memory": {
+                                        "default": "800Mi",
+                                        "description": "UI plugin memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ui_plugin_container_requests_cpu": {
+                                        "default": "100m",
+                                        "description": "UI plugin CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ui_plugin_container_requests_memory": {
+                                        "default": "150Mi",
+                                        "description": "UI plugin memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "ui_plugin_image_fqin": {
+                                        "description": "UI plugin image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "validation_container_limits_cpu": {
+                                        "default": "1000m",
+                                        "description": "Validation CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "validation_container_limits_memory": {
+                                        "default": "300Mi",
+                                        "description": "Validation memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "validation_container_requests_cpu": {
+                                        "default": "400m",
+                                        "description": "Validation CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "validation_container_requests_memory": {
+                                        "default": "50Mi",
+                                        "description": "Validation memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "validation_extra_volume_mountpath": {
+                                        "default": "/usr/share/opa/policies/extra",
+                                        "description": "Mount path for extra validation rules.",
+                                        "type": "string"
+                                    },
+                                    "validation_extra_volume_name": {
+                                        "default": "validation-extra-rules",
+                                        "description": "Volume name for extra validation rules.",
+                                        "type": "string"
+                                    },
+                                    "validation_image_fqin": {
+                                        "description": "Validation service image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "validation_policy_agent_search_interval": {
+                                        "default": 120,
+                                        "description": "Policy agent search interval in seconds.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "vddk_image": {
+                                        "description": "VDDK image for VMware disk access. Optional. If left empty, no VDDK image is configured.",
+                                        "type": "string"
+                                    },
+                                    "virt_customize_configmap_name": {
+                                        "default": "forklift-virt-customize",
+                                        "description": "ConfigMap name for virt-customize configuration.",
+                                        "type": "string"
+                                    },
+                                    "virt_v2v_container_limits_cpu": {
+                                        "default": "4000m",
+                                        "description": "Virt-v2v CPU limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "virt_v2v_container_limits_memory": {
+                                        "default": "8Gi",
+                                        "description": "Virt-v2v memory limit.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "virt_v2v_container_requests_cpu": {
+                                        "default": "1000m",
+                                        "description": "Virt-v2v CPU request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "virt_v2v_container_requests_memory": {
+                                        "default": "1Gi",
+                                        "description": "Virt-v2v memory request.",
+                                        "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                                        "type": "string"
+                                    },
+                                    "virt_v2v_dont_request_kvm": {
+                                        "description": "Don't request KVM for virt-v2v. Optional. If left empty, the operator automatically sets this from the environment.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    },
+                                    "virt_v2v_extra_args": {
+                                        "description": "Additional arguments for virt-v2v conversion. Optional. If left empty, the operator automatically sets this from the environment.",
+                                        "type": "string"
+                                    },
+                                    "virt_v2v_extra_conf_config_map": {
+                                        "description": "ConfigMap name containing extra virt-v2v configuration. Optional. If left empty, the operator automatically sets this from the environment.",
+                                        "type": "string"
+                                    },
+                                    "virt_v2v_image_fqin": {
+                                        "description": "Virt-v2v conversion image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "virt_v2v_image_xfs_fqin": {
+                                        "description": "Virt-v2v XFS conversion image. Optional. If left empty, the operator automatically sets this from the release payload.",
+                                        "type": "string"
+                                    },
+                                    "virt_v2v_inspector_extra_args": {
+                                        "description": "Additional arguments for virt-v2v-inspector. Optional. If left empty, the operator automatically sets this from the environment.",
+                                        "type": "string"
+                                    },
+                                    "virt_v2v_memsize": {
+                                        "description": "Memory (in MB) allocated for the virt-v2v conversion appliance.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "virt_v2v_smp": {
+                                        "description": "Number of virtual CPUs for the virt-v2v conversion appliance.",
+                                        "format": "int32",
+                                        "minimum": 1,
+                                        "type": "integer"
+                                    },
+                                    "vsphere_osmap_configmap_name": {
+                                        "default": "forklift-vsphere-osmap",
+                                        "description": "ConfigMap name for vSphere OS mappings.",
+                                        "type": "string"
+                                    },
+                                    "wait_for_final_snapshot_consolidation": {
+                                        "default": "true",
+                                        "description": "Wait for final snapshot removal and consolidation in a VMware warm migration.",
+                                        "enum": [
+                                            "true",
+                                            "false"
+                                        ],
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "status": {
+                                "description": "ForkliftControllerStatus defines the observed state of ForkliftController.\nStatus is managed by the Ansible operator and may contain arbitrary fields\nincluding conditions with Ansible-specific metadata.",
+                                "type": "object",
+                                "x-kubernetes-preserve-unknown-fields": true
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "served": true,
+                "storage": true,
+                "subresources": {
+                    "status": {}
+                }
+            }
+        ]
+    },
+    "status": {
+        "acceptedNames": {
+            "kind": "ForkliftController",
+            "listKind": "ForkliftControllerList",
+            "plural": "forkliftcontrollers",
+            "singular": "forkliftcontroller"
+        },
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-12-24T09:23:42Z",
+                "message": "no conflicts found",
+                "reason": "NoConflicts",
+                "status": "True",
+                "type": "NamesAccepted"
+            },
+            {
+                "lastTransitionTime": "2026-12-24T09:23:42Z",
+                "message": "the initial names have been accepted",
+                "reason": "InitialNamesAccepted",
+                "status": "True",
+                "type": "Established"
+            }
+        ],
+        "storedVersions": [
+            "v1beta1"
+        ]
+    }
+}

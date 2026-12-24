@@ -5984,7 +5984,7 @@
       ],
       "path_string": "settings",
       "description": "View and manage ForkliftController settings",
-      "long_description": "View and manage ForkliftController configuration settings.\n\nThis command provides access to a curated subset of ForkliftController settings\nthat users commonly need to configure, including:\n\n  - VDDK image for vSphere migrations\n  - Feature flags (warm migration, copy offload, live migration)\n  - Performance tuning (max concurrent VMs, precopy interval)\n  - Container resource settings (virt-v2v, populator)\n  - Debugging options (log level)\n\nUse --all to see all available ForkliftController settings, including advanced\noptions for controller, inventory, API, validation, and other components.\n\nExamples:\n  # View common settings\n  kubectl mtv settings\n\n  # View ALL settings (including advanced)\n  kubectl mtv settings --all\n\n  # View settings in YAML format\n  kubectl mtv settings --output yaml\n\n  # Get a specific setting\n  kubectl mtv settings get --setting vddk_image\n\n  # Set a value\n  kubectl mtv settings set --setting vddk_image --value quay.io/myorg/vddk:8.0\n  kubectl mtv settings set --setting controller_max_vm_inflight --value 30\n  kubectl mtv settings set --setting feature_ocp_live_migration --value true",
+      "long_description": "View and manage ForkliftController configuration settings.\n\nThe available settings are discovered from the ForkliftController CRD installed\non the cluster, so this command always matches the operator version in use.\n\nBy default only the operator's feature flags are shown; use --all to see\nevery setting present in the installed CRD.\n\nRequires cluster access; if the schema cannot be discovered an error is shown.\n\nExamples:\n  # View the feature flags\n  kubectl mtv settings\n\n  # View ALL settings (including advanced)\n  kubectl mtv settings --all\n\n  # View settings in YAML format\n  kubectl mtv settings --output yaml\n\n  # Get a specific setting\n  kubectl mtv settings get --setting vddk_image\n\n  # Set a value\n  kubectl mtv settings set --setting vddk_image --value quay.io/myorg/vddk:8.0\n  kubectl mtv settings set --setting controller_max_vm_inflight --value 30\n  kubectl mtv settings set --setting feature_ocp_live_migration --value true",
       "usage": "kubectl-mtv settings [flags]",
       "category": "read",
       "flags": [
@@ -5992,7 +5992,7 @@
           "name": "all",
           "type": "bool",
           "default": false,
-          "description": "Show all ForkliftController settings (not just common ones)",
+          "description": "Show every setting in the installed CRD, including hidden ones (not just the feature flags)",
           "required": false
         },
         {
@@ -6020,7 +6020,7 @@
       ],
       "path_string": "settings get",
       "description": "Get ForkliftController setting value(s)",
-      "long_description": "Get the current value of one or more ForkliftController settings.\n\nIf no setting name is provided, all settings are displayed.\nIf a setting name is provided, only that setting's value is shown.\n\nUse --all to see all available ForkliftController settings, including advanced\noptions for controller, inventory, API, validation, and other components.\n\nExamples:\n  # Get common settings\n  kubectl mtv settings get\n\n  # Get ALL settings (including advanced)\n  kubectl mtv settings get --all\n\n  # Get a specific setting\n  kubectl mtv settings get --setting vddk_image\n  kubectl mtv settings get --setting controller_max_vm_inflight\n  kubectl mtv settings get --setting controller_container_limits_cpu",
+      "long_description": "Get the current value of one or more ForkliftController settings.\n\nIf no setting name is provided, all settings are displayed.\nIf a setting name is provided, only that setting's value is shown.\n\nUse --all to see every setting present in the installed CRD, including the hidden ones.\n\nExamples:\n  # Get the feature flags\n  kubectl mtv settings get\n\n  # Get ALL settings (including advanced)\n  kubectl mtv settings get --all\n\n  # Get a specific setting\n  kubectl mtv settings get --setting vddk_image\n  kubectl mtv settings get --setting controller_max_vm_inflight\n  kubectl mtv settings get --setting controller_container_limits_cpu",
       "usage": "kubectl-mtv settings get [flags]",
       "category": "read",
       "flags": [
@@ -6028,7 +6028,7 @@
           "name": "all",
           "type": "bool",
           "default": false,
-          "description": "Show all ForkliftController settings (not just common ones)",
+          "description": "Show every setting in the installed CRD, including hidden ones (not just the feature flags)",
           "required": false
         },
         {
@@ -6062,7 +6062,7 @@
       ],
       "path_string": "settings set",
       "description": "Set one or more ForkliftController setting values",
-      "long_description": "Set one or more ForkliftController setting values.\n\nThe setting name must be one of the supported settings. Use 'kubectl mtv settings'\nto see all available settings and their current values.\n\nMultiple --setting/--value pairs can be specified to update several settings in a\nsingle Kubernetes patch operation, avoiding multiple reconciliation cycles.\n\nValue types are automatically validated:\n  - Boolean settings accept: true, false, yes, no, 1, 0\n  - Integer settings accept: numeric values\n  - String settings accept: any value\n\nExamples:\n  # Set the VDDK image for vSphere migrations\n  kubectl mtv settings set --setting vddk_image --value quay.io/myorg/vddk:8.0\n\n  # Increase maximum concurrent VM migrations\n  kubectl mtv settings set --setting controller_max_vm_inflight --value 30\n\n  # Enable OpenShift cross-cluster live migration\n  kubectl mtv settings set --setting feature_ocp_live_migration --value true\n\n  # Increase virt-v2v memory limit for large VMs\n  kubectl mtv settings set --setting virt_v2v_container_limits_memory --value 16Gi\n\n  # Set multiple settings at once (single reconciliation cycle)\n  kubectl mtv settings set --setting feature_mcp_server --value true \\\n                           --setting mcp_server_lightspeed_set_mcp_gate --value true\n\n  # Set a value starting with -- (use -- to stop flag parsing)\n  kubectl mtv settings set --setting virt_v2v_extra_args --value --machine-readable",
+      "long_description": "Set one or more ForkliftController setting values.\n\nThe setting name must exist in the installed ForkliftController CRD (use\n'kubectl mtv settings --all' to see all available settings). Values are\nvalidated against the CRD schema type.\n\nMultiple --setting/--value pairs can be specified to update several settings in a\nsingle Kubernetes patch operation, avoiding multiple reconciliation cycles.\n\nValue types are automatically validated:\n  - Boolean settings accept: true, false, yes, no, 1, 0\n  - Integer settings accept: numeric values\n  - String settings accept: any value\n\nExamples:\n  # Set the VDDK image for vSphere migrations\n  kubectl mtv settings set --setting vddk_image --value quay.io/myorg/vddk:8.0\n\n  # Increase maximum concurrent VM migrations\n  kubectl mtv settings set --setting controller_max_vm_inflight --value 30\n\n  # Enable OpenShift cross-cluster live migration\n  kubectl mtv settings set --setting feature_ocp_live_migration --value true\n\n  # Increase virt-v2v memory limit for large VMs\n  kubectl mtv settings set --setting virt_v2v_container_limits_memory --value 16Gi\n\n  # Set multiple settings at once (single reconciliation cycle)\n  kubectl mtv settings set --setting feature_mcp_server --value true \\\n                           --setting mcp_server_lightspeed_set_mcp_gate --value true\n\n  # Set a value starting with -- (use -- to stop flag parsing)\n  kubectl mtv settings set --setting virt_v2v_extra_args --value --machine-readable",
       "usage": "kubectl-mtv settings set [flags]",
       "category": "write",
       "flags": [
