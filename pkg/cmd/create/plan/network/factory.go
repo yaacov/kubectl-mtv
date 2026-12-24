@@ -43,7 +43,7 @@ import (
 // NetworkMapperInterface defines the interface for network mapping operations
 type NetworkMapperInterface interface {
 	// GetSourceNetworks extracts network information from the source provider for the specified VMs
-	GetSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error)
+	GetSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error)
 
 	// GetTargetNetworks extracts available network information from the target provider
 	GetTargetNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, insecureSkipTLS bool) ([]forkliftv1beta1.DestinationNetwork, error)
@@ -65,6 +65,7 @@ type NetworkMapperOptions struct {
 	InventoryURL             string
 	InventoryInsecureSkipTLS bool
 	PlanVMNames              []string
+	IncludeTemplates         bool
 	DefaultTargetNetwork     string
 	DryRun                   bool
 	OutputFormat             string
@@ -257,7 +258,7 @@ func CreateNetworkMap(ctx context.Context, opts NetworkMapperOptions) (string, e
 	klog.V(4).Infof("DEBUG: Target fetcher created for provider: %s", opts.TargetProvider)
 
 	// Fetch source networks
-	sourceNetworks, err := sourceFetcher.FetchSourceNetworks(ctx, opts.ConfigFlags, opts.SourceProvider, sourceProviderNamespace, opts.InventoryURL, opts.PlanVMNames, opts.InventoryInsecureSkipTLS)
+	sourceNetworks, err := sourceFetcher.FetchSourceNetworks(ctx, opts.ConfigFlags, opts.SourceProvider, sourceProviderNamespace, opts.InventoryURL, opts.PlanVMNames, opts.InventoryInsecureSkipTLS, opts.IncludeTemplates)
 	if err != nil {
 		return "", fmt.Errorf("failed to fetch source networks: %v", err)
 	}

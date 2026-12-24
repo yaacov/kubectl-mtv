@@ -121,7 +121,18 @@ func (pc *ProviderClient) GetHost(ctx context.Context, id string, detail int) (i
 }
 
 func (pc *ProviderClient) GetVMs(ctx context.Context, detail int) (interface{}, error) {
-	return pc.GetResourceCollection(ctx, "vms", detail)
+	return pc.GetVMsWithTemplates(ctx, detail, false)
+}
+
+// GetVMsWithTemplates fetches the VM inventory, optionally including vSphere
+// templates (marked isTemplate: true). The forklift inventory excludes
+// templates from the LIST response unless the includeTemplates=true query
+// argument is passed.
+func (pc *ProviderClient) GetVMsWithTemplates(ctx context.Context, detail int, includeTemplates bool) (interface{}, error) {
+	if !includeTemplates {
+		return pc.GetResourceCollection(ctx, "vms", detail)
+	}
+	return pc.GetResourceWithQuery(ctx, "vms", fmt.Sprintf("detail=%d&includeTemplates=true", detail))
 }
 
 func (pc *ProviderClient) GetVM(ctx context.Context, id string, detail int) (interface{}, error) {

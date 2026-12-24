@@ -6,6 +6,11 @@ import (
 	"github.com/kubev2v/forklift/pkg/apis/forklift/v1beta1"
 )
 
+// MigrationTemplate is the migration type for importing vSphere templates as
+// VirtualMachineTemplate objects. Declared locally until the forklift module
+// publishes an upstream api.MigrationTemplate constant (the wire value is identical).
+const MigrationTemplate v1beta1.MigrationType = "template"
+
 // MigrationTypeFlag implements pflag.Value interface for migration type validation
 type MigrationTypeFlag struct {
 	value v1beta1.MigrationType
@@ -16,7 +21,7 @@ func (m *MigrationTypeFlag) String() string {
 }
 
 func (m *MigrationTypeFlag) Set(value string) error {
-	validTypes := []v1beta1.MigrationType{v1beta1.MigrationCold, v1beta1.MigrationWarm, v1beta1.MigrationLive, v1beta1.MigrationOnlyConversion}
+	validTypes := []v1beta1.MigrationType{v1beta1.MigrationCold, v1beta1.MigrationWarm, v1beta1.MigrationLive, v1beta1.MigrationOnlyConversion, MigrationTemplate}
 
 	isValid := false
 	for _, validType := range validTypes {
@@ -27,7 +32,7 @@ func (m *MigrationTypeFlag) Set(value string) error {
 	}
 
 	if !isValid {
-		return fmt.Errorf("invalid migration type: %s. Valid types are: cold, warm, live, conversion", value)
+		return fmt.Errorf("invalid migration type: %s. Valid types are: cold, warm, live, conversion, template", value)
 	}
 
 	m.value = v1beta1.MigrationType(value)
@@ -45,7 +50,7 @@ func (m *MigrationTypeFlag) GetValue() v1beta1.MigrationType {
 
 // GetValidValues returns all valid migration type values for auto-completion
 func (m *MigrationTypeFlag) GetValidValues() []string {
-	return []string{"cold", "warm", "live", "conversion"}
+	return []string{"cold", "warm", "live", "conversion", "template"}
 }
 
 // NewMigrationTypeFlag creates a new migration type flag

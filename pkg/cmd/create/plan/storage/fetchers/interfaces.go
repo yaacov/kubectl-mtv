@@ -11,7 +11,7 @@ import (
 // SourceStorageFetcher interface for extracting storage information from source VMs
 type SourceStorageFetcher interface {
 	// FetchSourceStorages extracts storage references from VMs to be migrated
-	FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error)
+	FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error)
 }
 
 // TargetStorageFetcher interface for extracting available target storage

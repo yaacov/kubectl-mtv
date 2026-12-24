@@ -25,7 +25,7 @@ func NewOpenShiftNetworkFetcher() *OpenShiftNetworkFetcher {
 }
 
 // FetchSourceNetworks extracts network references from OpenShift VMs
-func (f *OpenShiftNetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *OpenShiftNetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("OpenShift fetcher - extracting source networks for provider: %s", providerName)
 
 	// Get the provider object

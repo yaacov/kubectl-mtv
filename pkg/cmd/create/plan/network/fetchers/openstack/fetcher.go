@@ -25,7 +25,7 @@ func NewOpenStackNetworkFetcher() *OpenStackNetworkFetcher {
 }
 
 // FetchSourceNetworks extracts network references from OpenStack VMs
-func (f *OpenStackNetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *OpenStackNetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("OpenStack fetcher - extracting source networks for provider: %s", providerName)
 
 	// Get the provider object

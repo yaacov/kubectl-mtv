@@ -24,7 +24,7 @@ func NewEC2NetworkFetcher() fetchers.NetworkFetcher {
 }
 
 // FetchSourceNetworks fetches networks (VPCs and Subnets) from EC2 provider
-func (f *EC2NetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, _ []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *EC2NetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, _ []string, insecureSkipTLS bool, _ bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("DEBUG: EC2 - Fetching source networks from provider: %s", providerName)
 
 	// Get provider

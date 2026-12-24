@@ -61,7 +61,14 @@ kubectl mtv patch plan --plan-name k8s-to-k8s-migration \
 # Switch to cold migration for maximum reliability
 kubectl mtv patch plan --plan-name critical-systems \
   --migration-type cold
+
+# Switch to template migration (vSphere only; the plan's VMs must all be
+# vSphere templates, otherwise critical plan conditions are reported)
+kubectl mtv patch plan --plan-name template-import \
+  --migration-type template
 ```
+
+Note: switching to or from `template` is allowed — `spec.type` is an ordinary plan field. An invalid combination afterwards (e.g. `template` with `warm: true`, or a template selected in a regular plan) surfaces as critical plan conditions (`VMNotATemplate`, `VMIsATemplate`, `MigrationTypeNotValid`), not as CLI errors. Check with `kubectl mtv describe plan --name <plan>`.
 
 #### Network and Storage Configuration
 

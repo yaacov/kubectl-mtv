@@ -26,7 +26,7 @@ func NewAzureStorageFetcher() fetchers.StorageFetcher {
 
 // FetchSourceStorages fetches disk type SKUs from Azure provider.
 // When planVMNames is non-empty, only SKUs actually used by those VMs are returned.
-func (f *AzureStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *AzureStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("DEBUG: Azure - Fetching source storage types from provider: %s", providerName)
 
 	provider, err := inventory.GetProviderByName(ctx, configFlags, providerName, namespace)

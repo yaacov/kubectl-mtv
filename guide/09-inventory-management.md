@@ -153,6 +153,9 @@ kubectl mtv get inventory vms --provider vsphere-prod --extended
 
 # Watch for VM changes in real-time
 kubectl mtv get inventory vms --provider vsphere-prod --watch
+
+# Include vSphere templates in the listing (hidden by default; marked isTemplate: true)
+kubectl mtv get inventory vms --provider vsphere-prod --templates --query "where isTemplate = true"
 ```
 
 ### Networks

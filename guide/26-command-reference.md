@@ -253,6 +253,7 @@ kubectl mtv get inventory vms --provider <provider-name> [flags]
 - `--query, -q`: [TSL](../27-tsl-tree-search-language-reference) query filter (e.g., "where powerState = 'poweredOn'")
 - `--output, -o`: Output format (table, json, yaml, markdown, planvms)
 - `--watch, -w`: Watch for changes
+- `--templates`: Include vSphere templates in the listing (marked `isTemplate: true`); hidden by default
 - `--inventory-url`: Inventory service URL override
 
 **Examples:**
@@ -265,6 +266,9 @@ kubectl mtv get inventory vms --provider my-vsphere-provider --query "where powe
 
 # Export VMs in planvms format for migration planning
 kubectl mtv get inventory vms --provider my-vsphere-provider --output planvms > vms.yaml
+
+# List vSphere templates (hidden by default)
+kubectl mtv get inventory vms --provider my-vsphere-provider --templates --query "where isTemplate = true"
 ```
 
 #### get inventory networks --provider PROVIDER_NAME
@@ -573,7 +577,7 @@ kubectl mtv create plan --name <name> --source <provider> --vms <vm-selection> [
 - `--description`: Plan description
 - `--target-namespace`: Target namespace for migrated VMs (default: plan namespace)
 - `--transfer-network`: NAD (NetworkAttachmentDefinition) for disk transfer; namespace/name or name in plan namespace
-- `--migration-type, -m`: Migration type: cold, warm, live, or conversion (default: cold)
+- `--migration-type, -m`: Migration type: cold, warm, live, conversion, or template (default: cold). `template` imports vSphere VM templates as `VirtualMachineTemplate` objects (VMware only, CNV 5.0+; selected VMs must all be vSphere templates)
 - `--warm`: Enable warm migration (legacy flag; use --migration-type=warm instead)
 
 **Optional Storage Enhancement Flags:**
@@ -957,7 +961,7 @@ kubectl mtv patch plan --plan-name <plan-name> [flags]
 
 **Plan-Level Flags:**
 - `--description`: Plan description
-- `--migration-type`: Update migration type (cold, warm, live, or conversion; default: cold)
+- `--migration-type`: Update migration type (cold, warm, live, conversion, or template). Switching to/from `template` is allowed; invalid combinations surface as critical plan conditions, not CLI errors
 - `--transfer-network`: NAD (NetworkAttachmentDefinition) for disk transfer; namespace/name or name
 - `--target-namespace`: Target namespace for migrated VMs
 - `--target-labels`: Update target VM labels

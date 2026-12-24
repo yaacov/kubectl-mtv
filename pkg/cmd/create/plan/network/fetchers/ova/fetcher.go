@@ -24,7 +24,7 @@ func NewOVANetworkFetcher() *OVANetworkFetcher {
 }
 
 // FetchSourceNetworks extracts network references from OVA VMs
-func (f *OVANetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *OVANetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("OVA fetcher - extracting source networks for provider: %s", providerName)
 
 	// Get the provider object

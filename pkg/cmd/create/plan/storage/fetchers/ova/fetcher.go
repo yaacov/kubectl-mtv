@@ -22,7 +22,7 @@ func NewOVAStorageFetcher() *OVAStorageFetcher {
 }
 
 // FetchSourceStorages extracts storage references from OVA VMs
-func (f *OVAStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *OVAStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("OVA storage fetcher - extracting source storages for provider: %s", providerName)
 
 	// Get the provider object

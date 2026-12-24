@@ -29,7 +29,7 @@ func NewOpenShiftStorageFetcher() *OpenShiftStorageFetcher {
 // up the actual PVCs that back each VM volume. The PVC's spec.storageClassName
 // is the authoritative source -- it reflects the resolved SC even when the
 // dataVolumeTemplate didn't specify one explicitly.
-func (f *OpenShiftStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *OpenShiftStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("OpenShift storage fetcher - extracting source storages for provider: %s", providerName)
 
 	provider, err := inventory.GetProviderByName(ctx, configFlags, providerName, namespace)

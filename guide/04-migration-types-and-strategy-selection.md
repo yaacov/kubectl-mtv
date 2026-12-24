@@ -370,20 +370,47 @@ Live migration maintains continuous service operation through:
 
 Conversion migration is a specialized migration type for integration with external storage vendors and custom migration workflows. For comprehensive coverage of conversion migration including architecture, prerequisites, workflow, and troubleshooting, see [Chapter 5: Conversion Migration](../05-conversion-migration).
 
+## Template Migration
+
+Template migration (`--migration-type template`) imports **vSphere VM templates** into OpenShift Virtualization as **`VirtualMachineTemplate`** objects (`template.kubevirt.io/v1beta1`, requires CNV 5.0+) instead of importing them as regular `VirtualMachine`s.
+
+**Restrictions and behavior:**
+- **vSphere source providers only** — any other source type is rejected (server-side condition `MigrationTypeNotValid`, and the CLI fails fast when the source provider type is known to be non-vSphere).
+- **The selected VMs must all be vSphere templates.** Selecting a regular VM makes `create plan` fail fast before any plan exists; server-side validation additionally reports a critical `VMNotATemplate` condition. Selecting a template in a regular (`cold`/`warm`/`conversion`) plan makes `create plan` fail fast, and server-side validation reports a critical `VMIsATemplate` condition.
+- **Warm migration is not supported** — vSphere forbids snapshotting templates, so `--migration-type template` with `warm: true` is rejected with a critical `MigrationTypeNotValid` condition.
+- The migrated object is a `VirtualMachineTemplate`, not a `VirtualMachine` and not a cluster template. Deleting the VMTemplate garbage-collects the migrated PVCs/DVs via owner references.
+- Templates are **hidden from the VM inventory by default**. Pass `--templates` to `get inventory vm` to list them (they are marked `isTemplate: true`), and use a TSL query such as `where isTemplate = true` to select them. `create plan --vms "where ..."` automatically includes templates when `--migration-type template` is set.
+- Template migration requires an MTV build that includes MTV-8124; older MTV versions reject `type: template` at admission.
+- At **create** time the CLI fails fast on resolved mismatches (before any plan exists). After creation, exclusivity and source-type violations surface as **plan conditions** — run `kubectl mtv describe plan --name <plan>` (or `oc describe plan`) to see them. The same applies when patching a plan into an invalid state.
+
+Templates are not generalized (installed applications are not removed). Clean them with sysprep (Windows) or `virt-sysprep` (Linux) before or after import as appropriate for your environment.
+
+```bash
+# List vSphere templates
+kubectl mtv get inventory vms --provider vsphere-prod --templates \
+  --query "where isTemplate = true"
+
+# Create a template migration plan
+kubectl mtv create plan --name template-import \
+  --source vsphere-prod \
+  --vms "where isTemplate = true" \
+  --migration-type template
+```
+
 ## Migration Strategy Decision Framework
 
 ### Selection Criteria Matrix
 
 Choose your migration approach based on these key factors:
 
-| **Criteria** | **Cold Migration** | **Warm Migration** | **Live Migration** | **Conversion Migration** |
-|--------------|-------------------|--------------------|--------------------|----------------------|
-| **Maximum Downtime Tolerance** | Hours | Minutes | Seconds | Vendor-Dependent |
-| **Operational Complexity** | Low | Medium | High | High |
-| **Source Platform Flexibility** | All | All | KubeVirt Only | VMware Only |
-| **Infrastructure Requirements** | Minimal | Standard | Advanced | Vendor Integration |
-| **Business Criticality** | Low-Medium | Medium-High | Critical | Variable |
-| **Technical Resources** | Basic | Intermediate | Advanced | Advanced + Vendor |
+| **Criteria** | **Cold Migration** | **Warm Migration** | **Live Migration** | **Conversion Migration** | **Template Migration** |
+|--------------|-------------------|--------------------|--------------------|----------------------|----------------------|
+| **Maximum Downtime Tolerance** | Hours | Minutes | Seconds | Vendor-Dependent | N/A (template import) |
+| **Operational Complexity** | Low | Medium | High | High | Low |
+| **Source Platform Flexibility** | All | All | KubeVirt Only | VMware Only | VMware Only |
+| **Infrastructure Requirements** | Minimal | Standard | Advanced | Vendor Integration | CNV 5.0+ |
+| **Business Criticality** | Low-Medium | Medium-High | Critical | Variable | N/A (template import) |
+| **Technical Resources** | Basic | Intermediate | Advanced | Advanced + Vendor | Basic |
 
 ### Decision Tree
 
@@ -394,6 +421,7 @@ Choose your migration approach based on these key factors:
 
 2. **Integration Requirements**
    - Do you have compatible storage vendor solutions? --> Consider Conversion Migration (VMware only)
+   - Are you importing vSphere VM templates as VirtualMachineTemplates? --> Use Template Migration (VMware only, CNV 5.0+)
    - Need standard Forklift-managed migration? --> Proceed to downtime assessment
 
 3. **Downtime Requirements**
@@ -438,6 +466,12 @@ kubectl mtv create plan --name critical-k8s-migration \
 kubectl mtv create plan --name vendor-conversion \
   --migration-type conversion \
   --vms "vendor-provided-vm-01,vendor-provided-vm-02"
+
+# vSphere template import - Template migration (VMware only, CNV 5.0+)
+kubectl mtv create plan --name template-import \
+  --source vsphere-prod \
+  --migration-type template \
+  --vms "where isTemplate = true"
 ```
 
 **Risk-Based Progression:**

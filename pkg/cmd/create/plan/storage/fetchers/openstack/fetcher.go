@@ -24,7 +24,7 @@ func NewOpenStackStorageFetcher() *OpenStackStorageFetcher {
 }
 
 // FetchSourceStorages extracts storage references from OpenStack VMs
-func (f *OpenStackStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *OpenStackStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("OpenStack storage fetcher - extracting source storages for provider: %s", providerName)
 
 	// Get the provider object
