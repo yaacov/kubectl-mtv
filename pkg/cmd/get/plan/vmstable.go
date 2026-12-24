@@ -416,7 +416,8 @@ func fetchInventoryVMs(
 	}
 
 	providerClient := inventory.NewProviderClientWithInsecure(configFlags, provider, inventoryURL, insecureSkipTLS)
-	data, err := providerClient.GetVMs(ctx, 4)
+	// Include vSphere templates so template plan sources resolve instead of showing "Not Found"
+	data, err := providerClient.GetVMsWithTemplates(ctx, 4, true)
 	if err != nil {
 		klog.V(1).Infof("Failed to fetch VMs from source provider %s: %v", providerName, err)
 		result.err = err

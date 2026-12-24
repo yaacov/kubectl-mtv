@@ -44,7 +44,7 @@ import (
 // StorageMapperInterface defines the interface that all provider-specific storage mappers must implement
 type StorageMapperInterface interface {
 	// GetSourceStorages extracts storage information from the source provider for the specified VMs
-	GetSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error)
+	GetSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error)
 
 	// GetTargetStorages extracts available storage information from the target provider
 	GetTargetStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, insecureSkipTLS bool) ([]forkliftv1beta1.DestinationStorage, error)
@@ -65,6 +65,7 @@ type StorageMapperOptions struct {
 	InventoryURL              string
 	InventoryInsecureSkipTLS  bool
 	PlanVMNames               []string
+	IncludeTemplates          bool
 	DefaultTargetStorageClass string
 	DryRun                    bool
 	OutputFormat              string
@@ -113,7 +114,7 @@ func CreateStorageMap(ctx context.Context, opts StorageMapperOptions) (storageMa
 	klog.V(4).Infof("DEBUG: Target storage fetcher created for provider: %s", opts.TargetProvider)
 
 	// Fetch source storages
-	sourceStorages, err := sourceFetcher.FetchSourceStorages(ctx, opts.ConfigFlags, opts.SourceProvider, sourceProviderNamespace, opts.InventoryURL, opts.PlanVMNames, opts.InventoryInsecureSkipTLS)
+	sourceStorages, err := sourceFetcher.FetchSourceStorages(ctx, opts.ConfigFlags, opts.SourceProvider, sourceProviderNamespace, opts.InventoryURL, opts.PlanVMNames, opts.InventoryInsecureSkipTLS, opts.IncludeTemplates)
 	if err != nil {
 		return "", "", fmt.Errorf("failed to fetch source storages: %v", err)
 	}

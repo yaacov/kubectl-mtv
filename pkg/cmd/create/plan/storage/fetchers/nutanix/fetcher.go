@@ -23,7 +23,7 @@ func NewStorageFetcher() *StorageFetcher {
 }
 
 // FetchSourceStorages extracts storage container refs from Nutanix VM disks.
-func (f *StorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *StorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	provider, err := inventory.GetProviderByName(ctx, configFlags, providerName, namespace)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get source provider: %w", err)

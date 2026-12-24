@@ -604,7 +604,7 @@
       ],
       "path_string": "create plan",
       "description": "Create a migration plan",
-      "long_description": "Create a migration plan to move VMs from a source provider to OpenShift.\n\nOnly --name, --source, and --vms are required. All other flags are optional\nand have sensible defaults — only set them when you need to override the\ndefault behavior (see \"Optional Fields\" below).\n\nVMs can be specified as:\n  - Comma-separated names: --vms \"vm1,vm2,vm3\"\n  - TSL query: --vms \"where name ~= 'prod-.*' and cpuCount \u003c= 8\"\n  - YAML/JSON file: --vms @vms.yaml\n\nProviders:\n  --source is the name of the source provider resource (e.g. \"vsphere-prod\").\n  --target is the name of the target provider resource (e.g. \"host\", \"ocp-target\").\n  If --target is omitted, the first OpenShift provider in the namespace is used.\n\nOptional Fields — leave unset unless you need to override:\n  Network/storage mappings are auto-generated from provider inventory when\n  omitted. Only specify --network-pairs, --storage-pairs, --network-mapping,\n  or --storage-mapping if you need custom mappings that differ from the\n  auto-detected defaults.\n\n  Similarly, flags like --migration-type (default: cold), --target-namespace\n  (default: plan namespace), --target-power-state (default: match source),\n  --preserve-static-ips (default: true), and other boolean/string flags all\n  have reasonable defaults. Setting them unnecessarily makes commands harder\n  to read and may override values you actually want.\n\nMapping Pair Formats (when overriding auto-generated mappings):\n  --network-pairs: comma-separated \"source:target\" pairs. Target forms:\n    source:default                    - Pod networking\n    source:nad-name                   - NAD in plan namespace\n    source:namespace/nad-name         - NAD in explicit namespace\n    source:ignored                    - Skip this network\n    Example: \"VM Network:default,Production:myns/br-ext,Backup:ignored\"\n\n  --storage-pairs: comma-separated \"source:storageclass[;options]\" pairs.\n    source:storageclass               - Basic mapping\n    source:sc;volumeMode=Block        - With volume mode (Filesystem|Block)\n    source:sc;accessMode=ReadWriteMany - With access mode\n    source:sc;offloadPlugin=vsphere;offloadVendor=ontap - Storage offload (XCOPY, VMFS)\n    source:sc;offloadPlugin=vsphereNfs;offloadVendor=pureFlashArray;volumeMode=Filesystem - NFS array offload\n    source:sc;offloadPlugin=csiVolumeImport;offloadVendor=primera3par - CSI import offload\n    Options are semicolon-separated and can be combined:\n    Example: \"ds1:fast-ssd,ds2:economy;volumeMode=Block;accessMode=ReadWriteOnce\"\n\nQuery Language (TSL):\n  The --vms flag accepts TSL queries to select VMs dynamically:\n    --vms \"where name ~= 'prod-.*' and cpuCount \u003c= 8\"\n    --vms \"where powerState = 'poweredOn' and memoryMB \u003e 4096\"\n    --vms \"where len(disks) \u003e 1\"\n  Run 'kubectl-mtv help tsl' for the full syntax reference and field list.\n\nAffinity Syntax (KARL):\n  The --target-affinity and --convertor-affinity flags use KARL syntax:\n    --target-affinity \"REQUIRE pods(app=database) on node\"\n    --convertor-affinity \"PREFER pods(app=cache) on zone weight=80\"\n  Rule types: REQUIRE, PREFER, AVOID, REPEL. Topology: node, zone, region, rack.\n  Run 'kubectl-mtv help karl' for the full syntax reference.",
+      "long_description": "Create a migration plan to move VMs from a source provider to OpenShift.\n\nOnly --name, --source, and --vms are required. All other flags are optional\nand have sensible defaults — only set them when you need to override the\ndefault behavior (see \"Optional Fields\" below).\n\nVMs can be specified as:\n  - Comma-separated names: --vms \"vm1,vm2,vm3\"\n  - TSL query: --vms \"where name ~= 'prod-.*' and cpuCount \u003c= 8\"\n  - YAML/JSON file: --vms @vms.yaml\n\nProviders:\n  --source is the name of the source provider resource (e.g. \"vsphere-prod\").\n  --target is the name of the target provider resource (e.g. \"host\", \"ocp-target\").\n  If --target is omitted, the first OpenShift provider in the namespace is used.\n\nOptional Fields — leave unset unless you need to override:\n  Network/storage mappings are auto-generated from provider inventory when\n  omitted. Only specify --network-pairs, --storage-pairs, --network-mapping,\n  or --storage-mapping if you need custom mappings that differ from the\n  auto-detected defaults.\n\n  Similarly, flags like --migration-type (default: cold), --target-namespace\n  (default: plan namespace), --target-power-state (default: match source),\n  --preserve-static-ips (default: true), and other boolean/string flags all\n  have reasonable defaults. Setting them unnecessarily makes commands harder\n  to read and may override values you actually want.\n\nTemplate migration (--migration-type template):\n  vSphere only. Imports vSphere VM templates as VirtualMachineTemplate\n  objects (template.kubevirt.io/v1beta1) instead of VirtualMachines.\n  The selected VMs must all be templates (use --vms \"where isTemplate = true\";\n  templates are hidden from the inventory unless templates are requested).\n  Warm migration is not supported for templates. Server-side validation\n  reports exclusivity problems as plan conditions (VMNotATemplate,\n  VMIsATemplate, MigrationTypeNotValid) — run 'kubectl-mtv describe plan'\n  to see them.\n\nMapping Pair Formats (when overriding auto-generated mappings):\n  --network-pairs: comma-separated \"source:target\" pairs. Target forms:\n    source:default                    - Pod networking\n    source:nad-name                   - NAD in plan namespace\n    source:namespace/nad-name         - NAD in explicit namespace\n    source:ignored                    - Skip this network\n    Example: \"VM Network:default,Production:myns/br-ext,Backup:ignored\"\n\n  --storage-pairs: comma-separated \"source:storageclass[;options]\" pairs.\n    source:storageclass               - Basic mapping\n    source:sc;volumeMode=Block        - With volume mode (Filesystem|Block)\n    source:sc;accessMode=ReadWriteMany - With access mode\n    source:sc;offloadPlugin=vsphere;offloadVendor=ontap - Storage offload (XCOPY, VMFS)\n    source:sc;offloadPlugin=vsphereNfs;offloadVendor=pureFlashArray;volumeMode=Filesystem - NFS array offload\n    source:sc;offloadPlugin=csiVolumeImport;offloadVendor=primera3par - CSI import offload\n    Options are semicolon-separated and can be combined:\n    Example: \"ds1:fast-ssd,ds2:economy;volumeMode=Block;accessMode=ReadWriteOnce\"\n\nQuery Language (TSL):\n  The --vms flag accepts TSL queries to select VMs dynamically:\n    --vms \"where name ~= 'prod-.*' and cpuCount \u003c= 8\"\n    --vms \"where powerState = 'poweredOn' and memoryMB \u003e 4096\"\n    --vms \"where len(disks) \u003e 1\"\n  Run 'kubectl-mtv help tsl' for the full syntax reference and field list.\n\nAffinity Syntax (KARL):\n  The --target-affinity and --convertor-affinity flags use KARL syntax:\n    --target-affinity \"REQUIRE pods(app=database) on node\"\n    --convertor-affinity \"PREFER pods(app=cache) on zone weight=80\"\n  Rule types: REQUIRE, PREFER, AVOID, REPEL. Topology: node, zone, region, rack.\n  Run 'kubectl-mtv help karl' for the full syntax reference.",
       "usage": "kubectl-mtv create plan [flags]",
       "aliases": [
         "plans"
@@ -757,13 +757,14 @@
           "name": "migration-type",
           "shorthand": "m",
           "type": "string",
-          "description": "Migration type: cold, warm, live, or conversion (default: cold)",
+          "description": "Migration type: cold, warm, live, conversion, or template (default: cold). 'template' imports vSphere templates as VirtualMachineTemplate objects (vSphere only; the selected VMs must be templates)",
           "required": false,
           "enum": [
             "cold",
             "warm",
             "live",
-            "conversion"
+            "conversion",
+            "template"
           ]
         },
         {
@@ -1121,6 +1122,10 @@
         {
           "description": "Conversion-only plan (no storage mapping; guest conversion without disk import)",
           "command": "kubectl-mtv create plan --name convert-only --source vsphere-prod --vms \"legacy-vm\" --migration-type conversion"
+        },
+        {
+          "description": "Template migration plan (vSphere only; imports vSphere templates as VirtualMachineTemplate objects)",
+          "command": "kubectl-mtv create plan --name template-import --source vsphere-prod --vms \"where isTemplate = true\" --migration-type template"
         },
         {
           "description": "Guest conversion with virt-customize scripts ConfigMap",
@@ -4114,7 +4119,7 @@
       ],
       "path_string": "get inventory vm",
       "description": "Get VMs from a provider",
-      "long_description": "Get virtual machines from a provider's inventory.\n\nQueries the MTV inventory service to list VMs available for migration.\nUse --query to filter results using TSL query syntax.\n\nOutput format 'planvms' generates YAML suitable for use with 'create plan --vms @file'.\n\nQuery Language (TSL):\n  Use --query \"where ...\" to filter inventory results with TSL query syntax:\n    --query \"where name ~= 'prod-.*'\"\n    --query \"where powerState = 'poweredOn' and memoryMB \u003e 4096\"\n    --query \"where len(disks) \u003e 1 and cpuCount \u003c= 8\"\n    --query \"where any(concerns[*].category = 'Critical')\"\n    --query \"where name like '%web%' order by memoryMB desc limit 10\"\n\n  Supports comparison, regex, logical operators, array functions (len(), any(), all()),\n  SI units (Ki, Mi, Gi), sorting (ORDER BY), and limiting (LIMIT).\n\n  To discover available fields for your provider, run:\n    kubectl-mtv get inventory vm --provider \u003cprovider\u003e --output json\n\n  Run 'kubectl-mtv help tsl' for the full syntax reference and field list.",
+      "long_description": "Get virtual machines from a provider's inventory.\n\nQueries the MTV inventory service to list VMs available for migration.\nUse --query to filter results using TSL query syntax.\n\nOutput format 'planvms' generates YAML suitable for use with 'create plan --vms @file'.\n\nQuery Language (TSL):\n  Use --query \"where ...\" to filter inventory results with TSL query syntax:\n    --query \"where name ~= 'prod-.*'\"\n    --query \"where powerState = 'poweredOn' and memoryMB \u003e 4096\"\n    --query \"where len(disks) \u003e 1 and cpuCount \u003c= 8\"\n    --query \"where any(concerns[*].category = 'Critical')\"\n    --query \"where name like '%web%' order by memoryMB desc limit 10\"\n\n  vSphere templates are hidden by default. Pass --templates to include them\n  (they are marked isTemplate: true). This is required for template migration plans:\n    --templates --query \"where isTemplate = true\"\n\n  Supports comparison, regex, logical operators, array functions (len(), any(), all()),\n  SI units (Ki, Mi, Gi), sorting (ORDER BY), and limiting (LIMIT).\n\n  To discover available fields for your provider, run:\n    kubectl-mtv get inventory vm --provider \u003cprovider\u003e --output json\n\n  Run 'kubectl-mtv help tsl' for the full syntax reference and field list.",
       "usage": "kubectl-mtv get inventory vm [flags]",
       "aliases": [
         "vms"
@@ -4149,6 +4154,13 @@
           "type": "string",
           "description": "Query filter using TSL syntax (e.g. \"where name ~= 'prod-.*'\", \"where name in ['vm1','vm2']\")",
           "required": false
+        },
+        {
+          "name": "templates",
+          "type": "bool",
+          "default": false,
+          "description": "Include vSphere templates in the listing (marked isTemplate: true); templates are hidden by default",
+          "required": false
         }
       ],
       "examples": [
@@ -4171,6 +4183,10 @@
         {
           "description": "List all VMs from a provider",
           "command": "kubectl-mtv get inventory vms --provider vsphere-prod"
+        },
+        {
+          "description": "List vSphere templates (marked isTemplate: true)",
+          "command": "kubectl-mtv get inventory vms --provider vsphere-prod --templates"
         },
         {
           "description": "Export VMs for plan creation",
@@ -5201,7 +5217,7 @@
       ],
       "path_string": "patch plan",
       "description": "Patch a migration plan",
-      "long_description": "Patch an existing migration plan without modifying its VM list.\n\nUse this to update plan settings like migration type, transfer network,\ntarget labels, node selectors, or convertor pod configuration.\n\nMigration type 'conversion' is guest conversion only and must not be combined\nwith storage mapping flags (same validation as create plan).\n\nAffinity Syntax (KARL):\n  The --target-affinity and --convertor-affinity flags use KARL syntax:\n    --target-affinity \"REQUIRE pods(app=database) on node\"\n    --convertor-affinity \"PREFER pods(app=cache) on zone weight=80\"\n  Rule types: REQUIRE, PREFER, AVOID, REPEL. Topology: node, zone, region, rack.\n  Run 'kubectl-mtv help karl' for the full syntax reference.",
+      "long_description": "Patch an existing migration plan without modifying its VM list.\n\nUse this to update plan settings like migration type, transfer network,\ntarget labels, node selectors, or convertor pod configuration.\n\nMigration type 'conversion' is guest conversion only and must not be combined\nwith storage mapping flags (same validation as create plan).\n\nMigration type 'template' imports vSphere templates as VirtualMachineTemplate\nobjects (vSphere only; the plan's VMs must all be vSphere templates).\nSwitching to or from 'template' is allowed; an invalid combination afterwards\n(e.g. template plan with warm: true, or template VMs selected in a cold plan)\nsurfaces as critical plan conditions (VMNotATemplate, VMIsATemplate,\nMigrationTypeNotValid), not as CLI errors — see 'kubectl-mtv describe plan'.\n\nAffinity Syntax (KARL):\n  The --target-affinity and --convertor-affinity flags use KARL syntax:\n    --target-affinity \"REQUIRE pods(app=database) on node\"\n    --convertor-affinity \"PREFER pods(app=cache) on zone weight=80\"\n  Rule types: REQUIRE, PREFER, AVOID, REPEL. Topology: node, zone, region, rack.\n  Run 'kubectl-mtv help karl' for the full syntax reference.",
       "usage": "kubectl-mtv patch plan [flags]",
       "aliases": [
         "plans"
@@ -5294,13 +5310,14 @@
         {
           "name": "migration-type",
           "type": "string",
-          "description": "Migration type: cold, warm, live, or conversion (default: cold)",
+          "description": "Migration type: cold, warm, live, conversion, or template (template: vSphere only, imports vSphere templates as VirtualMachineTemplate objects)",
           "required": false,
           "enum": [
             "cold",
             "warm",
             "live",
-            "conversion"
+            "conversion",
+            "template"
           ]
         },
         {
@@ -5507,6 +5524,10 @@
         {
           "description": "Change migration type to warm",
           "command": "kubectl-mtv patch plan --plan-name my-migration --migration-type warm"
+        },
+        {
+          "description": "Change migration type to template (vSphere templates only)",
+          "command": "kubectl-mtv patch plan --plan-name my-migration --migration-type template"
         },
         {
           "description": "Warm migration: disable VMware preflight inspection (warm vSphere only)",

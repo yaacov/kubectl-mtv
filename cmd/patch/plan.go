@@ -110,6 +110,13 @@ target labels, node selectors, or convertor pod configuration.
 Migration type 'conversion' is guest conversion only and must not be combined
 with storage mapping flags (same validation as create plan).
 
+Migration type 'template' imports vSphere templates as VirtualMachineTemplate
+objects (vSphere only; the plan's VMs must all be vSphere templates).
+Switching to or from 'template' is allowed; an invalid combination afterwards
+(e.g. template plan with warm: true, or template VMs selected in a cold plan)
+surfaces as critical plan conditions (VMNotATemplate, VMIsATemplate,
+MigrationTypeNotValid), not as CLI errors — see 'kubectl-mtv describe plan'.
+
 Affinity Syntax (KARL):
   The --target-affinity and --convertor-affinity flags use KARL syntax:
     --target-affinity "REQUIRE pods(app=database) on node"
@@ -118,6 +125,9 @@ Affinity Syntax (KARL):
   Run 'kubectl-mtv help karl' for the full syntax reference.`,
 		Example: `  # Change migration type to warm
   kubectl-mtv patch plan --plan-name my-migration --migration-type warm
+
+  # Change migration type to template (vSphere templates only)
+  kubectl-mtv patch plan --plan-name my-migration --migration-type template
 
   # Warm migration: disable VMware preflight inspection (warm vSphere only)
   kubectl-mtv patch plan --plan-name my-migration \
@@ -274,7 +284,7 @@ Affinity Syntax (KARL):
 	_ = cmd.MarkFlagRequired("plan-name")
 	cmd.Flags().StringVar(&transferNetwork, "transfer-network", "", "NAD (NetworkAttachmentDefinition) for disk transfer; namespace/name or name in plan namespace")
 	cmd.Flags().StringVar(&installLegacyDrivers, "install-legacy-drivers", "", "Install legacy Windows drivers (true/false/auto)")
-	cmd.Flags().Var(migrationTypeFlag, "migration-type", "Migration type: cold, warm, live, or conversion (default: cold)")
+	cmd.Flags().Var(migrationTypeFlag, "migration-type", "Migration type: cold, warm, live, conversion, or template (template: vSphere only, imports vSphere templates as VirtualMachineTemplate objects)")
 	cmd.Flags().StringSliceVar(&targetLabels, "target-labels", []string{}, "Target VM labels in format key=value (can be specified multiple times)")
 	cmd.Flags().StringSliceVar(&targetNodeSelector, "target-node-selector", []string{}, "Target node selector in format key=value (can be specified multiple times)")
 	flags.ExplicitBoolVar(cmd.Flags(), &useCompatibilityMode, "use-compatibility-mode", false, "Use compatibility devices (SATA bus, E1000E NIC) when skipGuestConversion is true (true/false)")

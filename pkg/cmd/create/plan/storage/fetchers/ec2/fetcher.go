@@ -27,7 +27,7 @@ func NewEC2StorageFetcher() fetchers.StorageFetcher {
 
 // FetchSourceStorages fetches EBS volume types from EC2 provider.
 // When planVMNames is non-empty, only volume types actually used by those VMs are returned.
-func (f *EC2StorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *EC2StorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("DEBUG: EC2 - Fetching source storage types from provider: %s", providerName)
 
 	// Get provider
@@ -38,7 +38,7 @@ func (f *EC2StorageFetcher) FetchSourceStorages(ctx context.Context, configFlags
 
 	// If planVMNames provided, filter to only volume types used by those VMs
 	if len(planVMNames) > 0 {
-		return f.fetchVolumeTypesFromVMs(ctx, configFlags, inventoryURL, provider, planVMNames, insecureSkipTLS)
+		return f.fetchVolumeTypesFromVMs(ctx, configFlags, inventoryURL, provider, planVMNames, insecureSkipTLS, includeTemplates)
 	}
 
 	// Fallback: return all available volume types
@@ -76,7 +76,7 @@ func (f *EC2StorageFetcher) fetchAllVolumeTypes(ctx context.Context, configFlags
 
 // fetchVolumeTypesFromVMs fetches VMs, extracts their EBS volume IDs, cross-references
 // with volumes inventory to get volume types, and returns only those types.
-func (f *EC2StorageFetcher) fetchVolumeTypesFromVMs(ctx context.Context, configFlags *genericclioptions.ConfigFlags, inventoryURL string, provider *unstructured.Unstructured, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *EC2StorageFetcher) fetchVolumeTypesFromVMs(ctx context.Context, configFlags *genericclioptions.ConfigFlags, inventoryURL string, provider *unstructured.Unstructured, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("DEBUG: EC2 - Filtering source storages by %d plan VMs", len(planVMNames))
 
 	// Fetch VMs inventory

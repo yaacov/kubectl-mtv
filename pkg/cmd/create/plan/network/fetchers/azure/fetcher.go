@@ -24,7 +24,7 @@ func NewAzureNetworkFetcher() fetchers.NetworkFetcher {
 }
 
 // FetchSourceNetworks fetches networks (subnets) from Azure provider
-func (f *AzureNetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, _ []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *AzureNetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, _ []string, insecureSkipTLS bool, _ bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("DEBUG: Azure - Fetching source networks from provider: %s", providerName)
 
 	provider, err := inventory.GetProviderByName(ctx, configFlags, providerName, namespace)

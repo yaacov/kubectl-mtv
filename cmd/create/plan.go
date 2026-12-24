@@ -125,6 +125,16 @@ Optional Fields — leave unset unless you need to override:
   have reasonable defaults. Setting them unnecessarily makes commands harder
   to read and may override values you actually want.
 
+Template migration (--migration-type template):
+  vSphere only. Imports vSphere VM templates as VirtualMachineTemplate
+  objects (template.kubevirt.io/v1beta1) instead of VirtualMachines.
+  The selected VMs must all be templates (use --vms "where isTemplate = true";
+  templates are hidden from the inventory unless templates are requested).
+  Warm migration is not supported for templates. Server-side validation
+  reports exclusivity problems as plan conditions (VMNotATemplate,
+  VMIsATemplate, MigrationTypeNotValid) — run 'kubectl-mtv describe plan'
+  to see them.
+
 Mapping Pair Formats (when overriding auto-generated mappings):
   --network-pairs: comma-separated "source:target" pairs. Target forms:
     source:default                    - Pod networking
@@ -213,6 +223,12 @@ Affinity Syntax (KARL):
     --vms "legacy-vm" \
     --migration-type conversion
 
+  # Template migration plan (vSphere only; imports vSphere templates as VirtualMachineTemplate objects)
+  kubectl-mtv create plan --name template-import \
+    --source vsphere-prod \
+    --vms "where isTemplate = true" \
+    --migration-type template
+
   # Guest conversion with virt-customize scripts ConfigMap
   kubectl-mtv create plan --name with-scripts \
     --source vsphere-prod \
@@ -291,7 +307,8 @@ Affinity Syntax (KARL):
 				fmt.Printf("Fetching VMs from provider '%s' using query: %s\n", sourceProviderName, query)
 
 				var err error
-				vmList, err = inventory.FetchVMsByQueryWithInsecure(cmd.Context(), kubeConfigFlags, sourceProviderName, sourceProviderNamespace, inventoryURL, query, inventoryInsecureSkipTLS)
+				includeTemplates := migrationTypeFlag.GetValue() == flags.MigrationTemplate
+				vmList, err = inventory.FetchVMsByQueryWithInsecure(cmd.Context(), kubeConfigFlags, sourceProviderName, sourceProviderNamespace, inventoryURL, query, inventoryInsecureSkipTLS, includeTemplates)
 				if err != nil {
 					return fmt.Errorf("failed to fetch VMs using query: %v", err)
 				}
@@ -644,7 +661,7 @@ Affinity Syntax (KARL):
 	cmd.Flags().BoolVar(&planSpec.SkipGuestConversion, "skip-guest-conversion", false, "Skip the guest conversion process (raw disk copy mode)")
 	flags.ExplicitBoolVar(cmd.Flags(), &planSpec.RunPreflightInspection, "run-preflight-inspection", true, "Run preflight on VM base disks before disk transfer (warm vSphere only; default true) (true/false)")
 	cmd.Flags().StringVar(&installLegacyDrivers, "install-legacy-drivers", "auto", "Install legacy Windows drivers (true/false/auto)")
-	cmd.Flags().VarP(migrationTypeFlag, "migration-type", "m", "Migration type: cold, warm, live, or conversion (default: cold)")
+	cmd.Flags().VarP(migrationTypeFlag, "migration-type", "m", "Migration type: cold, warm, live, conversion, or template (default: cold). 'template' imports vSphere templates as VirtualMachineTemplate objects (vSphere only; the selected VMs must be templates)")
 	cmd.Flags().StringVarP(&defaultTargetNetwork, "default-target-network", "N", "", "Default target network for auto-generated mapping. Use 'default' for pod networking, 'namespace/network-name', or 'network-name'")
 	cmd.Flags().StringVar(&defaultTargetStorageClass, "default-target-storage-class", "", "Default target storage class for auto-generated mapping")
 	flags.ExplicitBoolVar(cmd.Flags(), &useCompatibilityMode, "use-compatibility-mode", true, "Use compatibility devices (SATA bus, E1000E NIC) when skipGuestConversion is true (true/false)")

@@ -206,7 +206,7 @@ The flags below are all **optional** — only use them when you need to override
 
 ### Migration Types
 
-kubectl-mtv supports four migration types (see [Forklift Migration Types](https://kubev2v.github.io/forklift-documentation/documentation/doc-Planning_your_migration/master.html#about-cold-warm-migration_mtv)). The default is `cold` — only specify `--migration-type` to use a different type.
+kubectl-mtv supports five migration types (see [Forklift Migration Types](https://kubev2v.github.io/forklift-documentation/documentation/doc-Planning_your_migration/master.html#about-cold-warm-migration_mtv)). The default is `cold` — only specify `--migration-type` to use a different type.
 
 | Type | Description | Use Case |
 |------|-------------|----------|
@@ -214,8 +214,29 @@ kubectl-mtv supports four migration types (see [Forklift Migration Types](https:
 | `warm` | Pre-copy with minimal downtime | Large VMs where downtime must be minimized |
 | `live` | Live migration (KubeVirt sources only) | Zero-downtime migration between KubeVirt clusters |
 | `conversion` | Guest conversion only (VMware only) | When storage vendors provide pre-populated PVCs |
+| `template` | Import vSphere templates as `VirtualMachineTemplate` objects (VMware only, CNV 5.0+) | Publishing source-of-truth VM templates into OpenShift Virtualization |
 
 For detailed information about conversion migration, including prerequisites, workflow, and integration requirements, see [Chapter 5: Conversion Migration](../05-conversion-migration).
+
+### Template Migration
+
+`--migration-type template` imports **vSphere VM templates** as `VirtualMachineTemplate` objects (`template.kubevirt.io/v1beta1`, requires CNV 5.0+) instead of `VirtualMachine`s.
+
+- **vSphere source providers only** — other source types are rejected (server-side condition `MigrationTypeNotValid`; the CLI also fails fast when the source provider type is known).
+- **All selected VMs must be vSphere templates.** Selecting a regular VM makes `create plan` fail fast before any plan exists (server-side validation additionally reports a critical `VMNotATemplate` condition); selecting a template in a regular plan likewise fails fast (server-side: critical `VMIsATemplate` condition).
+- **Warm migration is not supported** for templates (vSphere forbids snapshotting templates).
+- Templates are **hidden from the VM inventory by default**. Use `kubectl mtv get inventory vms --provider <p> --templates --query "where isTemplate = true"` to list them. When `--migration-type template` is set, `--vms "where ..."` queries automatically include templates.
+- Exclusivity problems are rejected by `create plan` up front; once a plan exists (e.g. after `patch plan`), invalid combinations surface as **plan conditions** — check `kubectl mtv describe plan --name <plan>`.
+- Requires an MTV build that includes MTV-8124; older MTV versions reject `type: template` at admission.
+- Templates are not generalized — clean them with sysprep (Windows) or `virt-sysprep` (Linux) before publishing.
+
+```bash
+# Create a template migration plan
+kubectl mtv create plan --name template-import \
+  --source vsphere-prod \
+  --migration-type template \
+  --vms "where isTemplate = true"
+```
 
 #### Migration Type Examples
 
@@ -243,6 +264,12 @@ kubectl mtv create plan --name conversion-only \
   --source vsphere-prod \
   --migration-type conversion \
   --vms "vm-with-precreated-pvcs"
+
+# Template migration (VMware only, CNV 5.0+; selected VMs must be templates)
+kubectl mtv create plan --name template-import \
+  --source vsphere-prod \
+  --migration-type template \
+  --vms "where isTemplate = true"
 ```
 
 ### Target Namespace and Transfer Network

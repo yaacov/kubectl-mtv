@@ -23,7 +23,7 @@ func NewHyperVStorageFetcher() *HyperVStorageFetcher {
 // FetchSourceStorages extracts storage references from HyperV provider.
 // HyperV uses a single SMB share for all VM storage, so the storages endpoint
 // typically returns one entry. We return all storages from the API.
-func (f *HyperVStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, _ []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *HyperVStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, _ []string, insecureSkipTLS bool, _ bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("HyperV storage fetcher - extracting source storages for provider: %s", providerName)
 
 	// Get the provider object

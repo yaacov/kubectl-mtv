@@ -26,6 +26,7 @@ import (
 	"github.com/yaacov/kubectl-mtv/pkg/cmd/create/provider/defaultprovider"
 	"github.com/yaacov/kubectl-mtv/pkg/cmd/get/inventory"
 	"github.com/yaacov/kubectl-mtv/pkg/util/client"
+	"github.com/yaacov/kubectl-mtv/pkg/util/flags"
 	"github.com/yaacov/kubectl-mtv/pkg/util/output"
 )
 
@@ -182,6 +183,7 @@ func Create(ctx context.Context, opts CreatePlanOptions) error {
 				InventoryURL:             opts.InventoryURL,
 				InventoryInsecureSkipTLS: opts.InventoryInsecureSkipTLS,
 				PlanVMNames:              planVMNames,
+				IncludeTemplates:         opts.PlanSpec.Type == flags.MigrationTemplate,
 				DefaultTargetNetwork:     opts.DefaultTargetNetwork,
 				DryRun:                   opts.DryRun,
 				OutputFormat:             opts.OutputFormat,
@@ -266,6 +268,7 @@ func Create(ctx context.Context, opts CreatePlanOptions) error {
 				InventoryURL:                 opts.InventoryURL,
 				InventoryInsecureSkipTLS:     opts.InventoryInsecureSkipTLS,
 				PlanVMNames:                  planVMNames,
+				IncludeTemplates:             opts.PlanSpec.Type == flags.MigrationTemplate,
 				DefaultTargetStorageClass:    opts.DefaultTargetStorageClass,
 				DryRun:                       opts.DryRun,
 				OutputFormat:                 opts.OutputFormat,
@@ -444,15 +447,22 @@ func validateVMs(ctx context.Context, configFlags *genericclioptions.ConfigFlags
 		return fmt.Errorf("failed to get source provider: %v", err)
 	}
 
-	// Fetch source VMs inventory
-	sourceVMsInventory, err := client.FetchProviderInventoryWithInsecure(ctx, configFlags, opts.InventoryURL, sourceProvider, "vms", opts.InventoryInsecureSkipTLS)
+	// Extract provider type (needed for EC2 envelope handling and template checks)
+	providerType, _, _ := unstructured.NestedString(sourceProvider.Object, "spec", "type")
+
+	// Template migrations are vSphere-only
+	if opts.PlanSpec.Type == flags.MigrationTemplate && providerType != "vsphere" {
+		return fmt.Errorf("migration type 'template' requires a VMware (vSphere) source provider (source provider '%s' is of type '%s')", opts.SourceProvider, providerType)
+	}
+
+	// Fetch source VMs inventory (include vSphere templates so they can be selected for template plans)
+	sourceVMsInventory, err := client.FetchProviderInventoryWithInsecure(ctx, configFlags, opts.InventoryURL, sourceProvider, "vms?includeTemplates=true", opts.InventoryInsecureSkipTLS)
 	if err != nil {
 		return fmt.Errorf("failed to fetch source VMs inventory: %v", err)
 	}
 
 	// Extract objects from EC2 envelope
-	providerType, found, err := unstructured.NestedString(sourceProvider.Object, "spec", "type")
-	if err == nil && found && providerType == "ec2" {
+	if providerType == "ec2" {
 		sourceVMsInventory = inventory.ExtractEC2Objects(sourceVMsInventory)
 	}
 
@@ -461,10 +471,16 @@ func validateVMs(ctx context.Context, configFlags *genericclioptions.ConfigFlags
 		return fmt.Errorf("unexpected data format: expected array for source VMs inventory")
 	}
 
+	// Name resolution prefers VMs matching the plan's migration class, so a
+	// same-name VM/template pair cannot resolve to the wrong migration class
+	// regardless of inventory list order. Explicit IDs are unaffected.
+	isTemplatePlan := opts.PlanSpec.Type == flags.MigrationTemplate
+
 	// Create maps for VM names to VM IDs and VM IDs to VM names for lookup
 	vmNameToIDMap := make(map[string]string)
 	vmIDToNameMap := make(map[string]string)
 	vmIDToNamespaceMap := make(map[string]string)
+	vmIDToIsTemplateMap := make(map[string]bool)
 
 	for _, item := range sourceVMsArray {
 		vm, ok := item.(map[string]interface{})
@@ -488,9 +504,14 @@ func validateVMs(ctx context.Context, configFlags *genericclioptions.ConfigFlags
 			vmNamespace = ""
 		}
 
-		vmNameToIDMap[vmName] = vmID
+		isTemplate, _ := vm["isTemplate"].(bool)
+
+		if isTemplate == isTemplatePlan {
+			vmNameToIDMap[vmName] = vmID
+		}
 		vmIDToNameMap[vmID] = vmName
 		vmIDToNamespaceMap[vmID] = vmNamespace
+		vmIDToIsTemplateMap[vmID] = isTemplate
 	}
 
 	// Process VMs: first those with IDs, then those with only names
@@ -532,6 +553,34 @@ func validateVMs(ctx context.Context, configFlags *genericclioptions.ConfigFlags
 				}
 			}
 		}
+	}
+
+	// Exclusivity precheck: template plans must select only vSphere templates,
+	// and non-template plans must not select vSphere templates. The plan
+	// controller enforces the same rules server-side (VMNotATemplate /
+	// VMIsATemplate critical conditions); this fails fast with a clearer error.
+	resolvedType := opts.PlanSpec.Type
+	if resolvedType == "" {
+		resolvedType = "cold"
+	}
+	var offending []string
+	for _, planVM := range validVMs {
+		isTemplate := vmIDToIsTemplateMap[planVM.ID]
+		name := planVM.Name
+		if name == "" {
+			name = planVM.ID
+		}
+		if isTemplatePlan && !isTemplate {
+			offending = append(offending, fmt.Sprintf("%s (not a template)", name))
+		} else if !isTemplatePlan && isTemplate {
+			offending = append(offending, fmt.Sprintf("%s (is a template)", name))
+		}
+	}
+	if len(offending) > 0 {
+		if isTemplatePlan {
+			return fmt.Errorf("migration type 'template' requires all selected VMs to be vSphere templates; not templates: %s", strings.Join(offending, ", "))
+		}
+		return fmt.Errorf("selected VMs are vSphere templates and cannot be used in a '%s' plan; use --migration-type template: %s", resolvedType, strings.Join(offending, ", "))
 	}
 
 	// Add namespaces to VMs that don't have them, if available

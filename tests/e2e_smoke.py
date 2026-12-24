@@ -16,6 +16,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from typing import List, Optional
 
@@ -846,6 +847,89 @@ def _lifecycle_delete_provider():
 # Tests: help
 # ---------------------------------------------------------------------------
 
+def test_template_migration():
+    """Template migration (MTV-8124): gated end-to-end check.
+
+    Skipped unless MTV_TEMPLATE_E2E=1 and MTV_TEMPLATE_SOURCE (vSphere provider
+    name) and MTV_TEMPLATE_MOREF (MoRef ID of a vSphere template) are set.
+    Lists templates with --templates, then dry-runs a template migration plan.
+    """
+    section("template migration (gated)")
+
+    if os.environ.get("MTV_TEMPLATE_E2E") != "1":
+        skip("template migration e2e (set MTV_TEMPLATE_E2E=1 plus MTV_TEMPLATE_SOURCE and MTV_TEMPLATE_MOREF to enable)")
+        return
+
+    source = os.environ.get("MTV_TEMPLATE_SOURCE")
+    moref = os.environ.get("MTV_TEMPLATE_MOREF")
+    if not source or not moref:
+        skip("template migration e2e (MTV_TEMPLATE_SOURCE and MTV_TEMPLATE_MOREF are required)")
+        return
+
+    # 1. The template must appear when --templates is passed
+    stdout, stderr, rc = run([
+        "get", "inventory", "vm",
+        "--provider", source,
+        "--templates",
+        "-o", "json",
+    ])
+    if not assert_exit_ok("get inventory vm --templates exits 0", rc, stderr):
+        return
+    data = assert_valid_json("get inventory vm --templates valid json", stdout)
+    templates = data if isinstance(data, list) else []
+    match = next((t for t in templates if isinstance(t, dict) and t.get("id") == moref), None)
+    record("template MoRef appears with --templates",
+           match is not None,
+           f"MoRef '{moref}' not found in {len(templates)} template(s)")
+    if match is None:
+        return
+    # 2. Dry-run a template migration plan referencing the template by ID
+    plan_file = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".json", prefix="mtv-template-", dir=os.path.dirname(BINARY), delete=False
+        ) as f:
+            plan_file = f.name
+            json.dump([{"id": moref}], f)
+
+        stdout, stderr, rc = run([
+            "create", "plan",
+            "--name", "smoke-template-plan",
+            "--source", source,
+            "--vms", "@" + plan_file,
+            "--migration-type", "template",
+            "--dry-run",
+            "-o", "json",
+        ])
+        if not assert_exit_ok("create plan --migration-type template --dry-run exits 0", rc, stderr):
+            return
+        # The dry-run output may be preceded by status messages and mapping
+        # resources; locate the emitted Plan and assert spec.type == "template"
+        plan_type = None
+        decoder = json.JSONDecoder()
+        idx = 0
+        while idx < len(stdout):
+            while idx < len(stdout) and stdout[idx] not in "[{":
+                idx += 1
+            if idx >= len(stdout):
+                break
+            try:
+                obj, end = decoder.raw_decode(stdout, idx)
+            except json.JSONDecodeError:
+                idx += 1
+                continue
+            idx = end
+            if isinstance(obj, dict) and obj.get("kind") == "Plan":
+                plan_type = (obj.get("spec") or {}).get("type")
+                break
+        record("dry-run plan has spec.type == 'template'",
+               plan_type == "template",
+               f"spec.type={plan_type!r}")
+    finally:
+        if plan_file and os.path.exists(plan_file):
+            os.unlink(plan_file)
+
+
 def test_help():
     section("help")
 
@@ -1014,6 +1098,7 @@ def main():
     test_positional_args()
     test_dry_run_create_provider()
     test_create_patch_delete()
+    test_template_migration()
     test_help()
     test_errors()
 

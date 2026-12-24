@@ -24,7 +24,7 @@ func NewVSphereNetworkFetcher() *VSphereNetworkFetcher {
 }
 
 // FetchSourceNetworks extracts network references from VSphere VMs
-func (f *VSphereNetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *VSphereNetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("VSphere fetcher - extracting source networks for provider: %s", providerName)
 
 	// Get the provider object
@@ -62,7 +62,11 @@ func (f *VSphereNetworkFetcher) FetchSourceNetworks(ctx context.Context, configF
 	}
 
 	// Fetch VMs inventory to get network references from VMs
-	vmsInventory, err := client.FetchProviderInventoryWithInsecure(ctx, configFlags, inventoryURL, provider, "vms?detail=4", insecureSkipTLS)
+	vmsSubPath := "vms?detail=4"
+	if includeTemplates {
+		vmsSubPath = "vms?detail=4&includeTemplates=true"
+	}
+	vmsInventory, err := client.FetchProviderInventoryWithInsecure(ctx, configFlags, inventoryURL, provider, vmsSubPath, insecureSkipTLS)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch VMs inventory: %v", err)
 	}
@@ -87,6 +91,12 @@ func (f *VSphereNetworkFetcher) FetchSourceNetworks(ctx context.Context, configF
 
 		vmName, ok := vm["name"].(string)
 		if !ok || !planVMSet[vmName] {
+			continue
+		}
+
+		// Match the migration class: template plans select templates, regular plans select regular VMs
+		isTemplate, _ := vm["isTemplate"].(bool)
+		if isTemplate != includeTemplates {
 			continue
 		}
 

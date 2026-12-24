@@ -131,6 +131,9 @@ Examples
     where firmware = 'efi'
     where isTemplate = false and secureBoot = true
 
+  By template status (vSphere, templates require 'get inventory vm --templates'):
+    where isTemplate = true
+
   By disk and network configuration:
     where len(disks) > 1
     where len(disks) > 1 and cpuCount <= 8

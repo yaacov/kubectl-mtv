@@ -23,7 +23,7 @@ func NewOvirtNetworkFetcher() *OvirtNetworkFetcher {
 }
 
 // FetchSourceNetworks extracts network references from oVirt VMs
-func (f *OvirtNetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *OvirtNetworkFetcher) FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("oVirt fetcher - extracting source networks for provider: %s", providerName)
 
 	// Get the provider object

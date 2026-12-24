@@ -225,11 +225,12 @@ func augmentFromInstance(vm map[string]interface{}) {
 
 // FetchVMsByQuery fetches VMs from inventory based on a query string and returns them as plan VM structs
 func FetchVMsByQuery(ctx context.Context, kubeConfigFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL, query string) ([]planv1beta1.VM, error) {
-	return FetchVMsByQueryWithInsecure(ctx, kubeConfigFlags, providerName, namespace, inventoryURL, query, false)
+	return FetchVMsByQueryWithInsecure(ctx, kubeConfigFlags, providerName, namespace, inventoryURL, query, false, false)
 }
 
-// FetchVMsByQueryWithInsecure fetches VMs from inventory based on a query string and returns them as plan VM structs with optional insecure TLS skip verification
-func FetchVMsByQueryWithInsecure(ctx context.Context, kubeConfigFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL, query string, insecureSkipTLS bool) ([]planv1beta1.VM, error) {
+// FetchVMsByQueryWithInsecure fetches VMs from inventory based on a query string and returns them as plan VM structs with optional insecure TLS skip verification.
+// If includeTemplates is true, vSphere templates are included in the inventory listing (marked isTemplate: true).
+func FetchVMsByQueryWithInsecure(ctx context.Context, kubeConfigFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL, query string, insecureSkipTLS bool, includeTemplates bool) ([]planv1beta1.VM, error) {
 	// Validate inputs early
 	if providerName == "" {
 		return nil, fmt.Errorf("provider name cannot be empty")
@@ -268,7 +269,7 @@ func FetchVMsByQueryWithInsecure(ctx context.Context, kubeConfigFlags *genericcl
 	}
 
 	// Fetch VM inventory from the provider (expensive operation)
-	data, err := providerClient.GetVMs(ctx, 4)
+	data, err := providerClient.GetVMsWithTemplates(ctx, 4, includeTemplates)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch VM inventory: %v", err)
 	}
@@ -318,15 +319,16 @@ func FetchVMsByQueryWithInsecure(ctx context.Context, kubeConfigFlags *genericcl
 }
 
 // ListVMsWithInsecure queries the provider's VM inventory and displays the results with optional insecure TLS skip verification.
-func ListVMsWithInsecure(ctx context.Context, kubeConfigFlags *genericclioptions.ConfigFlags, providerName, namespace string, inventoryURL string, outputFormat string, query string, watchMode bool, insecureSkipTLS bool) error {
+// If includeTemplates is true, vSphere templates are included in the listing (marked isTemplate: true).
+func ListVMsWithInsecure(ctx context.Context, kubeConfigFlags *genericclioptions.ConfigFlags, providerName, namespace string, inventoryURL string, outputFormat string, query string, watchMode bool, insecureSkipTLS bool, includeTemplates bool) error {
 	sq := watch.NewSafeQuery(query)
 
 	return watch.WrapWithWatchAndQuery(watchMode, outputFormat, func() error {
-		return listVMsOnce(ctx, kubeConfigFlags, providerName, namespace, inventoryURL, outputFormat, sq.Get(), insecureSkipTLS)
+		return listVMsOnce(ctx, kubeConfigFlags, providerName, namespace, inventoryURL, outputFormat, sq.Get(), insecureSkipTLS, includeTemplates)
 	}, watch.DefaultInterval, sq.Set, query)
 }
 
-func listVMsOnce(ctx context.Context, kubeConfigFlags *genericclioptions.ConfigFlags, providerName, namespace string, inventoryURL string, outputFormat string, query string, insecureSkipTLS bool) error {
+func listVMsOnce(ctx context.Context, kubeConfigFlags *genericclioptions.ConfigFlags, providerName, namespace string, inventoryURL string, outputFormat string, query string, insecureSkipTLS bool, includeTemplates bool) error {
 	// Get the provider object
 	provider, err := GetProviderByName(ctx, kubeConfigFlags, providerName, namespace)
 	if err != nil {
@@ -346,7 +348,7 @@ func listVMsOnce(ctx context.Context, kubeConfigFlags *genericclioptions.ConfigF
 	var data interface{}
 	switch providerType {
 	case "ovirt", "vsphere", "openstack", "ova", "openshift", "ec2", "hyperv", "azure", "nutanix":
-		data, err = providerClient.GetVMs(ctx, 4)
+		data, err = providerClient.GetVMsWithTemplates(ctx, 4, includeTemplates)
 	default:
 		return fmt.Errorf("provider type '%s' does not support VM inventory", providerType)
 	}

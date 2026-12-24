@@ -23,7 +23,7 @@ func NewOvirtStorageFetcher() *OvirtStorageFetcher {
 }
 
 // FetchSourceStorages extracts storage references from oVirt VMs
-func (f *OvirtStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error) {
+func (f *OvirtStorageFetcher) FetchSourceStorages(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error) {
 	klog.V(4).Infof("oVirt storage fetcher - extracting source storages for provider: %s", providerName)
 
 	// Get the provider object

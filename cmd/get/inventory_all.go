@@ -150,6 +150,7 @@ func NewInventoryVMCmd(kubeConfigFlags *genericclioptions.ConfigFlags, globalCon
 	var query string
 	var watch bool
 	var provider string
+	var templates bool
 
 	cmd := &cobra.Command{
 		Use:   "vm",
@@ -168,6 +169,10 @@ Query Language (TSL):
     --query "where len(disks) > 1 and cpuCount <= 8"
     --query "where any(concerns[*].category = 'Critical')"
     --query "where name like '%web%' order by memoryMB desc limit 10"
+
+  vSphere templates are hidden by default. Pass --templates to include them
+  (they are marked isTemplate: true). This is required for template migration plans:
+    --templates --query "where isTemplate = true"
 
   Supports comparison, regex, logical operators, array functions (len(), any(), all()),
   SI units (Ki, Mi, Gi), sorting (ORDER BY), and limiting (LIMIT).
@@ -191,6 +196,9 @@ Query Language (TSL):
   # List all VMs from a provider
   kubectl-mtv get inventory vms --provider vsphere-prod
 
+  # List vSphere templates (marked isTemplate: true)
+  kubectl-mtv get inventory vms --provider vsphere-prod --templates
+
   # Export VMs for plan creation
   kubectl-mtv get inventory vms --provider vsphere-prod --query "where name ~= 'prod-.*'" --output planvms > vms.yaml
   kubectl-mtv create plan --name my-migration --vms @vms.yaml`,
@@ -213,7 +221,7 @@ Query Language (TSL):
 			inventoryURL := globalConfig.GetInventoryURL()
 			inventoryInsecureSkipTLS := globalConfig.GetInventoryInsecureSkipTLS()
 
-			return inventory.ListVMsWithInsecure(ctx, globalConfig.GetKubeConfigFlags(), provider, namespace, inventoryURL, outputFormatFlag.GetValue(), query, watch, inventoryInsecureSkipTLS)
+			return inventory.ListVMsWithInsecure(ctx, globalConfig.GetKubeConfigFlags(), provider, namespace, inventoryURL, outputFormatFlag.GetValue(), query, watch, inventoryInsecureSkipTLS, templates)
 		},
 	}
 
@@ -222,6 +230,7 @@ Query Language (TSL):
 	cmd.Flags().VarP(outputFormatFlag, "output", "o", "Output format (table, json, yaml, markdown, planvms)")
 	cmd.Flags().StringVarP(&query, "query", "q", "", flags.QueryHelp)
 	cmd.Flags().BoolVarP(&watch, "watch", "w", false, "Watch for changes")
+	cmd.Flags().BoolVar(&templates, "templates", false, "Include vSphere templates in the listing (marked isTemplate: true); templates are hidden by default")
 	help.MarkMCPHidden(cmd, "watch")
 
 	// Add completion for provider and output format flags

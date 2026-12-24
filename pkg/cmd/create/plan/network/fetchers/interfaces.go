@@ -11,7 +11,7 @@ import (
 // SourceNetworkFetcher interface for extracting network information from source VMs
 type SourceNetworkFetcher interface {
 	// FetchSourceNetworks extracts network references from VMs to be migrated
-	FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool) ([]ref.Ref, error)
+	FetchSourceNetworks(ctx context.Context, configFlags *genericclioptions.ConfigFlags, providerName, namespace, inventoryURL string, planVMNames []string, insecureSkipTLS bool, includeTemplates bool) ([]ref.Ref, error)
 }
 
 // TargetNetworkFetcher interface for extracting available target networks
