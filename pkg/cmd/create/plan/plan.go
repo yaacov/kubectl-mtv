@@ -481,6 +481,9 @@ func validateVMs(ctx context.Context, configFlags *genericclioptions.ConfigFlags
 	vmIDToNameMap := make(map[string]string)
 	vmIDToNamespaceMap := make(map[string]string)
 	vmIDToIsTemplateMap := make(map[string]bool)
+	// Unfiltered name -> isTemplate map, used only to produce a clear error
+	// when a VM exists in inventory but is of the other migration class
+	vmNameToIsTemplateMap := make(map[string]bool)
 
 	for _, item := range sourceVMsArray {
 		vm, ok := item.(map[string]interface{})
@@ -509,6 +512,7 @@ func validateVMs(ctx context.Context, configFlags *genericclioptions.ConfigFlags
 		if isTemplate == isTemplatePlan {
 			vmNameToIDMap[vmName] = vmID
 		}
+		vmNameToIsTemplateMap[vmName] = isTemplate
 		vmIDToNameMap[vmID] = vmName
 		vmIDToNamespaceMap[vmID] = vmNamespace
 		vmIDToIsTemplateMap[vmID] = isTemplate
@@ -516,6 +520,10 @@ func validateVMs(ctx context.Context, configFlags *genericclioptions.ConfigFlags
 
 	// Process VMs: first those with IDs, then those with only names
 	var validVMs []plan.VM
+	// Names that exist in inventory but belong to the other migration class
+	// (e.g. a non-template VM selected for a template plan). Collected here so
+	// they are reported as exclusivity violations, not as "not found".
+	var nameClassOffenders []string
 
 	// First process VMs that already have IDs
 	for _, planVM := range opts.PlanSpec.VMs {
@@ -548,6 +556,10 @@ func validateVMs(ctx context.Context, configFlags *genericclioptions.ConfigFlags
 					planVM.Name = vmName
 					validVMs = append(validVMs, planVM)
 					fmt.Printf("Info: VM ID '%s' found in source provider (name: '%s')\n", planVM.ID, planVM.Name)
+				} else if _, exists := vmNameToIsTemplateMap[planVM.Name]; exists {
+					// VM exists in inventory but only as the other migration
+					// class — report as exclusivity violation below
+					nameClassOffenders = append(nameClassOffenders, planVM.Name)
 				} else {
 					fmt.Printf("Warning: VM with name '%s' not found in source provider, removing from plan\n", planVM.Name)
 				}
@@ -564,16 +576,15 @@ func validateVMs(ctx context.Context, configFlags *genericclioptions.ConfigFlags
 		resolvedType = "cold"
 	}
 	var offending []string
+	offending = append(offending, nameClassOffenders...)
 	for _, planVM := range validVMs {
 		isTemplate := vmIDToIsTemplateMap[planVM.ID]
 		name := planVM.Name
 		if name == "" {
 			name = planVM.ID
 		}
-		if isTemplatePlan && !isTemplate {
-			offending = append(offending, fmt.Sprintf("%s (not a template)", name))
-		} else if !isTemplatePlan && isTemplate {
-			offending = append(offending, fmt.Sprintf("%s (is a template)", name))
+		if (isTemplatePlan && !isTemplate) || (!isTemplatePlan && isTemplate) {
+			offending = append(offending, name)
 		}
 	}
 	if len(offending) > 0 {
